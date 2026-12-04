@@ -19,21 +19,21 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "adc.h"
-#include "basicTypes.h"
 #include "dma.h"
-#include "fonts.h"
-#include "game.h"
 #include "i2c.h"
+#include "imu.h"
+#include "input.h"
+#include "spi.h"
+#include "usart.h"
+#include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "ili9341.h"
-#include "renderer.h"
+#include "game.h"
+#include "debug.h"
 #include "inputConfig.h"
-#include "my_uart.h"
-#include "gameplay.h"
-#include "stm32l4xx_hal.h"
-#include <stdio.h>
+#include "stdio.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -68,14 +68,11 @@ ili9341_t ili = {
   .width = ILI9341_WIDTH,
   .colorFormat = BGR
 };
+
 input_t input;
 button_t resumeButton;
 button_t pauseButton;
 
-
-uart_t uart = {
-  .uart_handle = &huart2
-};
 game_t game;
 
 uint32_t currentTime = 0;
@@ -84,6 +81,9 @@ uint32_t previousTime = 0;
 uint16_t last50fps[20];
 uint16_t fpsIdx = 0;
 uint32_t lastFpsTime = 0;
+
+orientation_t orient;
+uint32_t uartCounter;
 
 /* USER CODE END PV */
 
@@ -135,8 +135,8 @@ int main(void)
   MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
 
-  my_uart_init(&uart);
 
+  my_uart_init(&debugUart, &huart2);
   assetManager_init(&assets);
   renderer_init(&renderer, &ili, &assets, ILI9341_WHITE);
 
@@ -163,6 +163,9 @@ int main(void)
       input_update(&input, LOOP_PERIOD_MS);
       game_update(&game, LOOP_PERIOD_MS);
       game_render(&game);
+
+      imu_t *imu = input_getImu(&input);
+      orient = imu_getOrientation(imu);
       /*
       button = input_getButton(&input, BUTTON_RESUME);
       if(button_wasPressed(button)){
@@ -219,13 +222,22 @@ int main(void)
         sprintf(text, "%d fps", avgFps);
         vector2_t pos = {0, 0};
         renderer_drawText_noBackgroung(&renderer, FONT_GOTH, text, pos, ILI9341_BLACK);
+        //debug("fps: %d\n", avgFps);
         fpsIdx = 0;
       }
       else{
         fpsIdx++;
       }
 
+      uartCounter++;
       previousTime = HAL_GetTick();
+    }
+    if(uartCounter > 10){
+      uartCounter = 0;
+      
+      my_uart_printf(&debugUart, "pitch = %.2f\n", orient.pitch);
+      my_uart_printf(&debugUart, "roll = %.2f\n", orient.roll);
+      my_uart_printf(&debugUart, "yaw = %.2f\n", orient.yaw);
     }
     /* USER CODE END WHILE */
 

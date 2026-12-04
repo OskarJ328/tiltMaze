@@ -4,8 +4,6 @@
 
 
 */
-
-#include "renderer.h"
 #define MAX_VELOCITY 10
 #define MIN_VELOCITY -10
 

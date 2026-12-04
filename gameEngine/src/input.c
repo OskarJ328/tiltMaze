@@ -1,6 +1,7 @@
 #include "input.h"
 #include "basicTypes.h"
 #include "button.h"
+#include "imu.h"
 #include "joystick.h"
 #include "stddef.h"
 #include <stdint.h>
@@ -60,6 +61,9 @@ joystick_t *input_getJoystick(input_t *input, JoystickId id){
     }
 }
 
+void input_addImu(input_t *input, I2C_HandleTypeDef *hi2c, mpu_gyroRange_t gyroRange, mpu_accelRange_t accelRange, float complementary_accelWeight){
+    imu_init(input->imu, hi2c, gyroRange, accelRange, complementary_accelWeight);
+}
 
 imu_t *input_getImu(input_t *input){
     return input->imu;
@@ -72,4 +76,5 @@ void input_update(input_t *input, uint32_t deltaTime_ms){
     for(uint8_t joystickIdx = 0; joystickIdx < input->joysticksCount; joystickIdx++){
         joystick_update(&input->joysticks[joystickIdx]);
     }
+    imu_update(input->imu, deltaTime_ms);
 }

@@ -1,4 +1,5 @@
 #include "game.h"
+#include "ui.h"
 
 
 void game_init(game_t *game, input_t *input, renderer_t *renderer, assetManager_t *assets){
@@ -51,6 +52,9 @@ void game_render(game_t *game){
         break;
     case GAME_STATE_LAUNCHING:
         renderer_clear(game->renderer, ILI9341_WHITE);
+        SpriteID sprites[7] = {SPRITE_FLOOR_1, SPRITE_FLOOR_2, SPRITE_FLOOR_3, SPRITE_WALL_1, SPRITE_WALL_2, SPRITE_WALL_3, SPRITE_HOLE};
+        uint8_t thresholds[7] = {20, 40, 60, 72, 84, 96, 100}; 
+        ui_drawScreenBackground(game->renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
         renderer_drawMap(game->renderer, game->mapID);
         break;
     case GAME_STATE_PLAYING:
