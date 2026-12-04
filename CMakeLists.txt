@@ -12,6 +12,7 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS ON)
 
+set(CMAKE_C_LINK_FLAGS "${CMAKE_C_LINK_FLAGS} -u _printf_float")
 
 # Define the build type
 if(NOT CMAKE_BUILD_TYPE)
@@ -54,6 +55,7 @@ add_executable(${CMAKE_PROJECT_NAME}
     games/tiltMaze/src/pauseMenu.c
     games/tiltMaze/src/gameOver.c
     games/tiltMaze/src/ui.c
+    gameEngine/src/debug.c
     
 )
 

@@ -18,12 +18,13 @@ static void my_uart_start_receiving(uart_t *uart){
     HAL_UART_Receive_IT(uart->uart_handle, &uart->rx_byte, 1);
 }
 
-bool my_uart_init(uart_t *uart){
-    if(!uart || !uart->uart_handle){
+bool my_uart_init(uart_t *uart, UART_HandleTypeDef *uart_handle){
+    if(!uart || !uart_handle){
         return false;
     }if(uart_idx > UARTS_MAX){
         return false;
     }
+    uart->uart_handle = uart_handle;
     uarts[uart_idx] = uart;
     uart->message_length = 0;
     uart->message_ready  = false;

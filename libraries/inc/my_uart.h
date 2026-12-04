@@ -9,7 +9,6 @@
 #define INC_MY_UART_H_
 
 #include "stdbool.h"
-#include "stdint.h"
 #include "usart.h"
 
 #define MAX_MESSAGE_LENGTH 80
@@ -22,7 +21,7 @@ typedef struct{
     uint8_t rx_byte;
 }uart_t;
 
-bool my_uart_init(uart_t *uart);
+bool my_uart_init(uart_t *uart, UART_HandleTypeDef *uart_handle);
 bool my_uart_get_message(uart_t *uart, char* message);
 void my_uart_printf(uart_t *uart, const char *format, ...);
 #endif /* INC_MY_UART_H_ */
