@@ -4,6 +4,7 @@
 
 
 */
+#include "imu.h"
 #define MAX_VELOCITY 10
 #define MIN_VELOCITY -10
 
@@ -257,13 +258,16 @@ static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTi
         gameplay->ball.acceleration.x = 60.0f;
     }
         */
-    joystick = input_getJoystick(input, LEFT_ANALOG);
+    //joystick = input_getJoystick(input, LEFT_ANALOG);
     
-    gameplay->ball.acceleration.x = joystick_getPosition_x(joystick) / 10;
-    gameplay->ball.acceleration.y = joystick_getPosition_y(joystick) / 10;
+    //gameplay->ball.acceleration.x = joystick_getPosition_x(joystick) / 10;
+    //gameplay->ball.acceleration.y = joystick_getPosition_y(joystick) / 10;
 
+    imu_t *imu = input_getImu(input);
+    orientation_t orient = imu_getOrientation(imu);
+    gameplay->ball.acceleration.x = orient.pitch / 10.0f;
+    gameplay->ball.acceleration.y = orient.roll / 10.0f; 
     
-
     floatVector2_t newFloatPosition = gameplay_countBallPosition(gameplay, deltaTime_ms);
     vector2_t newPosition;
     if(newFloatPosition.x > 0.0f){
