@@ -18,16 +18,13 @@ void game_update(game_t *game, uint32_t deltaTime_ms){
     gameplayAction_t gameplayAction;
     menuAction_t menuAction;
     gameOverAction_t gameOverAction;
+
     switch(game->state){
     case GAME_STATE_MENU:
         menuAction = menu_update(&game->menu);
         if(menuAction == MENU_ACTION_NEW_GAME){
-            game->state = GAME_STATE_LAUNCHING;
+            game->state = GAME_STATE_PLAYING;
         }
-        break;
-    case GAME_STATE_LAUNCHING:
-        gameplay_start(&game->gameplay);
-        game->state = GAME_STATE_PLAYING;
         break;
     case GAME_STATE_PLAYING:
         gameplayAction = gameplay_update(&game->gameplay, deltaTime_ms);
@@ -45,17 +42,11 @@ void game_update(game_t *game, uint32_t deltaTime_ms){
         break;
     }
 }
+
 void game_render(game_t *game){
     switch (game->state){
     case GAME_STATE_MENU:
         menu_render(&game->menu, game->renderer);
-        break;
-    case GAME_STATE_LAUNCHING:
-        renderer_clear(game->renderer, ILI9341_WHITE);
-        SpriteID sprites[7] = {SPRITE_FLOOR_1, SPRITE_FLOOR_2, SPRITE_FLOOR_3, SPRITE_WALL_1, SPRITE_WALL_2, SPRITE_WALL_3, SPRITE_HOLE};
-        uint8_t thresholds[7] = {20, 40, 60, 72, 84, 96, 100}; 
-        ui_drawScreenBackground(game->renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
-        renderer_drawMap(game->renderer, game->mapID);
         break;
     case GAME_STATE_PLAYING:
         gameplay_render(&game->gameplay, game->renderer);

@@ -4,7 +4,13 @@
 
 
 */
+#include "basicTypes.h"
+#include "ili9341.h"
 #include "imu.h"
+#include "renderer.h"
+#include "sprite.h"
+#include "ui.h"
+#include <stdbool.h>
 #define MAX_VELOCITY 10
 #define MIN_VELOCITY -10
 
@@ -221,7 +227,7 @@ static floatVector2_t gameplay_countBallPosition(gameplay_t *gameplay, uint32_t 
     return newFloatPosition;
 }
 
-    void gameplay_setBallAtStartingPosition(ball_t *ball, map_t *map){
+void gameplay_setBallAtStartingPosition(ball_t *ball, map_t *map){
     vector2_t ball_startingPosition = gameplay_getTileCenterPixel(map->startingTile, map->tileSize_pixels);
     ball->position.x = ball_startingPosition.x;
     ball->position.y = ball_startingPosition.y;
@@ -310,6 +316,8 @@ void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *assets,
     gameplay->ball.radius = (uint8_t)(sprite->size.width / 2);
     gameplay->ball.id = spriteId;
 
+    gameplay->wasLaunched = false;
+
     gameplay_setBallAtStartingPosition(&gameplay->ball, gameplay->map);
 }
 
@@ -318,9 +326,28 @@ void gameplay_start(gameplay_t *gameplay){
 }
 
 gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms){
-    return gameplay_moveBall(gameplay, deltaTime_ms);
+    if(!gameplay->wasLaunched){
+        gameplay_start(gameplay);
+        gameplay->wasLaunched = true;
+        return GAMEPLAY_ACTION_NONE;
+    }
+    
+    gameplayAction_t action = gameplay_moveBall(gameplay, deltaTime_ms);
+    if(action == GAMEPLAY_ACTION_GAME_OVER){
+        gameplay->wasLaunched = false;
+    }
+    return action;
 }
 
 void gameplay_render(gameplay_t *gameplay, renderer_t *renderer){
-    renderer_drawMovingObject(renderer, gameplay->ball.id, gameplay->map->id, gameplay->ball.position);
+    if(!gameplay->wasLaunched){
+        renderer_clear(renderer, ILI9341_WHITE);
+        SpriteID sprites[3] = {SPRITE_FLOOR_1,SPRITE_FLOOR_2, SPRITE_FLOOR_3};
+        uint8_t thresholds[3] = {33, 66, 100};
+        ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
+        renderer_drawMap(renderer, gameplay->map->id);
+    }
+    else{
+        renderer_drawMovingObject(renderer, gameplay->ball.id, gameplay->map->id, gameplay->ball.position);
+    }
 }

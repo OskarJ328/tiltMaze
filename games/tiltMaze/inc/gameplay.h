@@ -29,6 +29,8 @@ typedef struct{
 
     input_t *input;
     assetManager_t *assets;
+
+    bool wasLaunched;
 }gameplay_t;
 
 
