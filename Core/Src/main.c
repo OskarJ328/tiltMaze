@@ -160,44 +160,10 @@ int main(void)
   {
     currentTime = HAL_GetTick();
     if(currentTime - previousTime > LOOP_PERIOD_MS){
+
       input_update(&input, LOOP_PERIOD_MS);
       game_update(&game, LOOP_PERIOD_MS);
       game_render(&game);
-
-      imu_t *imu = input_getImu(&input);
-      orient = imu_getOrientation(imu);
-      /*
-      button = input_getButton(&input, BUTTON_RESUME);
-      if(button_wasPressed(button)){
-        my_uart_printf(&uart, "buttonResume was pressed\n");
-      }
-
-      button = input_getButton(&input, BUTTON_PAUSE);
-      if(button_wasPressed(button)){
-        my_uart_printf(&uart, "buttonPause was pressed\n");
-      }
-
-      joystick = input_getJoystick(&input, LEFT_ANALOG);
-
-      floatVector2_t joystick_currentPosition;
-      joystick_currentPosition.x = joystick_getPosition_x(joystick);
-      joystick_currentPosition.y = joystick_getPosition_y(joystick);
-
-      if(joystick_currentPosition.x > 60.0f && joystick_previousPosition.x <= 60.0f){
-        my_uart_printf(&uart, "joystick: LEFT\n");
-      }
-      else if(joystick_currentPosition.x < -60.0f && joystick_previousPosition.x >= -60.0f){
-        my_uart_printf(&uart, "joystick: RIGHT\n");
-      }
-      if(joystick_currentPosition.y > 60.0f && joystick_previousPosition.y <= 60.0f){
-        my_uart_printf(&uart, "joystick: UP\n");
-      }
-      else if(joystick_currentPosition.y < -60.0f && joystick_previousPosition.y >= -60.0f){
-        my_uart_printf(&uart, "joystick: DOWN\n");
-      }
-      joystick_previousPosition.x = joystick_currentPosition.x;
-      joystick_previousPosition.y = joystick_currentPosition.y;
-      */
 
       lastFpsTime = HAL_GetTick();
       uint16_t fps;

@@ -4,17 +4,14 @@
 
 
 */
-#include "basicTypes.h"
-#include "ili9341.h"
-#include "imu.h"
-#include "renderer.h"
-#include "sprite.h"
-#include "ui.h"
-#include <stdbool.h>
+
 #define MAX_VELOCITY 10
 #define MIN_VELOCITY -10
+#define GRAVITATIONAL_ACCELERATION 9.81f
 
 #include "gameplay.h"
+#include "ui.h"
+#include "math.h"
 
 static TileID gameplay_getTileAtPixel(map_t *map, vector2_t pixel){
 
@@ -241,7 +238,7 @@ void gameplay_setBallAtStartingPosition(ball_t *ball, map_t *map){
 }
 
 static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTime_ms){
-    joystick_t *joystick;
+
     input_t *input = gameplay->input;
     gameplay->ball.acceleration.x = 0.0f;
     gameplay->ball.acceleration.y = 0.0f;
@@ -270,9 +267,9 @@ static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTi
     //gameplay->ball.acceleration.y = joystick_getPosition_y(joystick) / 10;
 
     imu_t *imu = input_getImu(input);
-    orientation_t orient = imu_getOrientation(imu);
-    gameplay->ball.acceleration.x = orient.pitch / 10.0f;
-    gameplay->ball.acceleration.y = orient.roll / 10.0f; 
+    orientation_t orient = imu_getOrientation_rad(imu);
+    gameplay->ball.acceleration.x = GRAVITATIONAL_ACCELERATION * sinf(orient.roll);
+    gameplay->ball.acceleration.y = GRAVITATIONAL_ACCELERATION * sinf(orient.pitch);
     
     floatVector2_t newFloatPosition = gameplay_countBallPosition(gameplay, deltaTime_ms);
     vector2_t newPosition;
