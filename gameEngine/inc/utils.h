@@ -11,3 +11,12 @@ static inline float clampf(float val, float min, float max){
     }
     return val;
 }
+
+static inline int floatToInt(float val){
+    if(val > 0.0f){
+        return (int)(val + 0.5f);
+    }
+    if(val < 0.0f){
+        return (int)(val - 0.5f);
+    }
+}

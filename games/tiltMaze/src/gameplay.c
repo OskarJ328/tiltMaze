@@ -5,6 +5,7 @@
 
 */
 
+#include <stdint.h>
 #define MAX_VELOCITY 10
 #define MIN_VELOCITY -10
 #define GRAVITATIONAL_ACCELERATION 9.81f
@@ -201,24 +202,11 @@ static bool gameplay_isBallInHole(gameplay_t *gameplay, vector2_t ballPosition){
 static floatVector2_t gameplay_countBallPosition(gameplay_t *gameplay, uint32_t deltaTime_ms){
     float dt_s = deltaTime_ms / 1000.0f;
     
-    floatVector2_t newVelocity = gameplay->ball.velocity;
-    newVelocity.x += gameplay->ball.acceleration.x * dt_s;
-    newVelocity.y += gameplay->ball.acceleration.y * dt_s;
-    if(newVelocity.x > MAX_VELOCITY){
-        newVelocity.x = MAX_VELOCITY;
-    }
-    else if(newVelocity.x < MIN_VELOCITY){
-        newVelocity.x = MIN_VELOCITY;
-    }
-    gameplay->ball.velocity.x = newVelocity.x;
+    gameplay->ball.velocity.x += gameplay->ball.acceleration.x * dt_s;
+    gameplay->ball.velocity.y += gameplay->ball.acceleration.y * dt_s;
 
-    if(newVelocity.y > MAX_VELOCITY){
-        newVelocity.y = MAX_VELOCITY;
-    }
-    else if(newVelocity.y < MIN_VELOCITY){
-        newVelocity.y = MIN_VELOCITY;
-    }
-    gameplay->ball.velocity.y = newVelocity.y;
+    gameplay->ball.velocity.x = clampf(gameplay->ball.velocity.x, MIN_VELOCITY, MAX_VELOCITY);
+    gameplay->ball.velocity.y = clampf(gameplay->ball.velocity.y, MIN_VELOCITY, MAX_VELOCITY);
 
     floatVector2_t newFloatPosition = gameplay->ball.floatPosition;
     newFloatPosition.x += gameplay->ball.velocity.x * dt_s;
@@ -276,21 +264,10 @@ static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTi
     
     floatVector2_t newFloatPosition = gameplay_countBallPosition(gameplay, deltaTime_ms);
     vector2_t newPosition;
-    if(newFloatPosition.x > 0.0f){
-        newPosition.x = (int16_t)(newFloatPosition.x + 0.5f);
-    }
-    else{
-        newPosition.x = (int16_t)(newFloatPosition.x - 0.5f);
-    }
-
-    if(newFloatPosition.y > 0.0f){
-        newPosition.y = (int16_t)(newFloatPosition.y + 0.5f);
-    }
-    else{
-        newPosition.y = (int16_t)(newFloatPosition.y - 0.5f);
-    }
- 
     
+    newPosition.x = (int16_t)floatToInt(newFloatPosition.x);
+    newPosition.y = (int16_t)floatToInt(newFloatPosition.y);
+ 
     if(gameplay_checkBallCollision(gameplay, newPosition)){
         gameplay->ball.velocity.x = 0.0f;
         gameplay->ball.velocity.y = 0.0f;
