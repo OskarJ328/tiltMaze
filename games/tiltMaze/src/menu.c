@@ -2,6 +2,8 @@
 #include "basicTypes.h"
 #include "sprite.h"
 #include "ui.h"
+#include "utils.h"
+
 #include <stdint.h>
 
 

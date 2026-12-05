@@ -11,7 +11,10 @@
 
 #include "gameplay.h"
 #include "ui.h"
+#include "utils.h"
+
 #include "math.h"
+
 
 static TileID gameplay_getTileAtPixel(map_t *map, vector2_t pixel){
 

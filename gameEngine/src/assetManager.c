@@ -1,5 +1,6 @@
 #include "assetManager.h"
 #include "stddef.h"
+#include "utils.h"
 
 void assetManager_init(assetManager_t *am){
     am->sprites         = sprites;

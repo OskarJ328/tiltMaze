@@ -1,11 +1,5 @@
 #include "input.h"
-#include "basicTypes.h"
-#include "button.h"
-#include "imu.h"
-#include "joystick.h"
-#include "stddef.h"
-#include <stdint.h>
-
+#include "utils.h"
 
 static button_t buttons[6];
 

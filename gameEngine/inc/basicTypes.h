@@ -2,8 +2,6 @@
 
 #include "stdint.h"
 
-#define ARRAY_SIZE(arr) (sizeof(arr) / sizeof(arr[0])) 
-
 typedef uint16_t color_t;
 
 typedef struct {
@@ -39,14 +37,5 @@ typedef enum {
     DIR_LEFT,
     DIR_RIGHT
 } directions_t;
-
-/*typedef enum{
-    GAME_STATE_PLAYING,
-    GAME_STATE_GAME_OVER,
-    GAME_STATE_PAUSED,
-    GAME_STATE_MENU,
-    GAME_STATE_LEVEL_COMPLETE
-} gameState_t;
-*/
 
 
