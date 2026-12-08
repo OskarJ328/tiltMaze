@@ -5,7 +5,6 @@
 
 */
 
-#include "basicTypes.h"
 #define MAX_VELOCITY 20.0f
 
 #define GRAVITATIONAL_ACCELERATION 9.81f
@@ -35,70 +34,12 @@ static TileID gameplay_getTileAtPixel(map_t *map, vector2_t pixel){
     return map->tileIds[TileIdx];
 }
 
-/*
-@param tilePosition tile idx in map 
-*/
 static vector2_t gameplay_getTileCenterPixel(vector2_t tilePosition, Size size){
     vector2_t tileCenterPixel;
     tileCenterPixel.x = tilePosition.x * size.width + size.width / 2;
     tileCenterPixel.y = tilePosition.y * size.height + size.height / 2;
     return tileCenterPixel;
 }   
-/*
-@param tilePosition tile idx in map 
-*/
-static vector2_t gameplay_getTileLeftTopPixel(vector2_t tilePosition, Size size){
-    vector2_t tileLeftTopPixel;
-    tileLeftTopPixel.x = tilePosition.x * size.width;
-    tileLeftTopPixel.y = tilePosition.y * size.height;
-    return tileLeftTopPixel;
-}
-/*
-@param tilePosition tile idx in map 
-*/
-static vector2_t gameplay_getTileRightBottomPixel(vector2_t tilePosition, Size size){
-    vector2_t tileRightBottomPixel;
-    tileRightBottomPixel.x = tilePosition.x * size.width + size.width - 1;
-    tileRightBottomPixel.y = tilePosition.y * size.height + size.height - 1;
-    return tileRightBottomPixel;
-}
-/*
-@param objectPosition center pixel of Sprite 
-*/
-static vector2_t gameplay_getObjectLeftTopPixel(vector2_t objectPosition, Size size){
-    vector2_t objectLeftTopPixel;
-    objectLeftTopPixel.x = objectPosition.x - size.width / 2;
-    objectLeftTopPixel.y = objectPosition.y - size.height / 2;
-    return objectLeftTopPixel;
-}
-/*
-@param objectPosition center pixel of Sprite 
-*/
-static vector2_t gameplay_getObjectRightBottomPixel(vector2_t objectPosition, Size size){
-    vector2_t objectRightBottomPixel;
-    objectRightBottomPixel.x = objectPosition.x + (size.width - 1) / 2;
-    objectRightBottomPixel.y = objectPosition.y + (size.height - 1) / 2;
-    return objectRightBottomPixel;
-}
-
-/*
-@param objectPosition center pixel of Sprite 
-*/
-static vector2_t gameplay_getObjectLeftBottomPixel(vector2_t objectPosition, Size size){
-    vector2_t objectLeftBottomPixel;
-    objectLeftBottomPixel.x = objectPosition.x - size.width / 2;
-    objectLeftBottomPixel.y = objectPosition.y + (size.height - 1) / 2;
-    return objectLeftBottomPixel;
-}
-/*
-@param objectPosition center pixel of Sprite 
-*/
-static vector2_t gameplay_getObjectRightTopPixel(vector2_t objectPosition, Size size){
-    vector2_t objectRightTopPixel;
-    objectRightTopPixel.x = objectPosition.x + (size.width - 1) / 2;
-    objectRightTopPixel.y = objectPosition.y - size.height / 2;
-    return objectRightTopPixel;
-}
 
 static rectangle_t gameplay_getTileRect(vector2_t tilePosition, Size tileSize){
     rectangle_t rect;
@@ -109,21 +50,6 @@ static rectangle_t gameplay_getTileRect(vector2_t tilePosition, Size tileSize){
     rect.size = tileSize;
 
     return rect;
-}
-
-static bool gameplay_isBallColidingWithRect(vector2_t ballCenter, uint8_t radius, rectangle_t rect){
-    vector2_t closestPoint;
-
-    closestPoint.x = clampf(ballCenter.x, rect.position.x, rect.position.x + rect.size.width - 1);
-    closestPoint.y = clampf(ballCenter.y, rect.position.y, rect.position.y + rect.size.height - 1);
-
-    int32_t dx = ballCenter.x - closestPoint.x;
-    int32_t dy = ballCenter.y - closestPoint.y;
-    
-    int32_t distanceSquared = dx * dx + dy * dy;
-    int32_t radiusSquared = radius * radius;
-
-    return distanceSquared <= radiusSquared;
 }
 
 static void gameplay_setBallVelocity(ball_t *ball, floatVector2_t velocity){
@@ -137,7 +63,6 @@ static void gameplay_setBallPosition(ball_t *ball, floatVector2_t position){
     ball->position.x = floatToInt(ball->floatPosition.x);
     ball->position.y = floatToInt(ball->floatPosition.y); 
 }
-
 
 static void gameplay_resolveBallCollision(gameplay_t *gameplay){
     uint8_t radius = gameplay->ball.radius;
