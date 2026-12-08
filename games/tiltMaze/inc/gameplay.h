@@ -1,6 +1,7 @@
 #pragma once
 
 #include "assetManager.h"
+#include "basicTypes.h"
 #include "input.h"
 #include "renderer.h"
 
@@ -12,6 +13,10 @@ typedef struct {
     floatVector2_t acceleration;
 
     uint8_t radius;
+
+    float restitution;
+
+    rectangle_t movementBounds;
 
     SpriteID id;
 }ball_t;

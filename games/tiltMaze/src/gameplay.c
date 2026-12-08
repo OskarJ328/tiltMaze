@@ -5,9 +5,9 @@
 
 */
 
-#include <stdint.h>
-#define MAX_VELOCITY 10
-#define MIN_VELOCITY -10
+#include "basicTypes.h"
+#define MAX_VELOCITY 20.0f
+
 #define GRAVITATIONAL_ACCELERATION 9.81f
 
 #include "gameplay.h"
@@ -113,30 +113,9 @@ static rectangle_t gameplay_getTileRect(vector2_t tilePosition, Size tileSize){
 
 static bool gameplay_isBallColidingWithRect(vector2_t ballCenter, uint8_t radius, rectangle_t rect){
     vector2_t closestPoint;
-    
-    // jesli srodek kulki znajduje sie na lewo od lewej sciany prostokata to musi to byc najblizsza sciana pionowa.
-    if(ballCenter.x < rect.position.x){
-        closestPoint.x = rect.position.x;
-    }
-    // jesli srodek kulki znajduj sie na prawo od prawej sciany prostokata to musi to byc najblizsza sciana pionowa
-    else if(ballCenter.x > (rect.position.x + rect.size.width - 1)){
-        closestPoint.x = rect.position.x + rect.size.width - 1;
-    }
-    // jesli srodek kulki nie znajduje sie ani na lewo od lewej sciany ani na prawo od prawej to znaczy ze znajduje sie w osi x wewnatrz szerokosci tego prostokata
-    else{
-        closestPoint.x = ballCenter.x;
-    }
 
-    //analogicznie dla wysokosci
-    if(ballCenter.y < rect.position.y){
-        closestPoint.y = rect.position.y;
-    }
-    else if(ballCenter.y > rect.position.y + rect.size.height - 1){
-        closestPoint.y = rect.position.y + rect.size.height - 1;
-    }
-    else{
-        closestPoint.y = ballCenter.y;
-    }
+    closestPoint.x = clampf(ballCenter.x, rect.position.x, rect.position.x + rect.size.width - 1);
+    closestPoint.y = clampf(ballCenter.y, rect.position.y, rect.position.y + rect.size.height - 1);
 
     int32_t dx = ballCenter.x - closestPoint.x;
     int32_t dy = ballCenter.y - closestPoint.y;
@@ -147,13 +126,26 @@ static bool gameplay_isBallColidingWithRect(vector2_t ballCenter, uint8_t radius
     return distanceSquared <= radiusSquared;
 }
 
-static bool gameplay_checkBallCollision(gameplay_t *gameplay, vector2_t nextPosition){
+static void gameplay_setBallVelocity(ball_t *ball, floatVector2_t velocity){
+    ball->velocity.x = clampf(velocity.x, -MAX_VELOCITY, MAX_VELOCITY);
+    ball->velocity.y = clampf(velocity.y, -MAX_VELOCITY, MAX_VELOCITY);
+}
+
+static void gameplay_setBallPosition(ball_t *ball, floatVector2_t position){
+    ball->floatPosition.x = clampf(position.x, (float)ball->movementBounds.position.x, (float)ball->movementBounds.size.width);
+    ball->floatPosition.y = clampf(position.y, (float)ball->movementBounds.position.y, (float)ball->movementBounds.size.height);
+    ball->position.x = floatToInt(ball->floatPosition.x);
+    ball->position.y = floatToInt(ball->floatPosition.y); 
+}
+
+
+static void gameplay_resolveBallCollision(gameplay_t *gameplay){
     uint8_t radius = gameplay->ball.radius;
 
-    int32_t left    = nextPosition.x - radius;
-    int32_t right   = nextPosition.x + (radius * 2 - 1) / 2;
-    int32_t top     = nextPosition.y - radius;
-    int32_t bottom  = nextPosition.y + (radius * 2 - 1) / 2;
+    int32_t left    = gameplay->ball.position.x - radius;
+    int32_t right   = gameplay->ball.position.x + (radius * 2 - 1) / 2;
+    int32_t top     = gameplay->ball.position.y - radius;
+    int32_t bottom  = gameplay->ball.position.y + (radius * 2 - 1) / 2;
     
     Size tileSize = gameplay->map->tileSize_pixels;
 
@@ -181,17 +173,55 @@ static bool gameplay_checkBallCollision(gameplay_t *gameplay, vector2_t nextPosi
                 continue;
             }
             vector2_t tilePosition = {x, y};
-            rectangle_t wallRect = gameplay_getTileRect(tilePosition, tileSize); 
-            if(gameplay_isBallColidingWithRect(nextPosition, radius, wallRect)){
-                return true;
+            rectangle_t wallRect = gameplay_getTileRect(tilePosition, tileSize);
+
+            vector2_t closestPoint;
+
+            closestPoint.x = clamp(gameplay->ball.position.x, wallRect.position.x, wallRect.position.x + wallRect.size.width - 1);
+            closestPoint.y = clamp(gameplay->ball.position.y, wallRect.position.y, wallRect.position.y + wallRect.size.height - 1);
+
+            vector2_t distanceVec;
+            distanceVec.x = gameplay->ball.position.x - closestPoint.x;
+            distanceVec.y = gameplay->ball.position.y - closestPoint.y;
+            
+            uint32_t distanceSquared = distanceVec.x * distanceVec.x + distanceVec.y * distanceVec.y;
+            uint32_t radiusSquared = radius * radius;
+
+            if(distanceSquared < radiusSquared){
+                float distance = sqrtf((float)distanceSquared);
+                floatVector2_t normalVec;
+                float penetration;
+                
+                if(distance > 0.001f){
+                    normalVec.x = distanceVec.x / distance;
+                    normalVec.y = distanceVec.y / distance;
+                    penetration = radius - distance;
+                }
+                else{
+                    normalVec.x = 0;
+                    normalVec.y = -1;
+                    penetration = radius;
+                }
+
+                floatVector2_t newBallPosition = gameplay->ball.floatPosition;;
+                newBallPosition.x += normalVec.x * penetration;
+                newBallPosition.y += normalVec.y * penetration;
+                gameplay_setBallPosition(&gameplay->ball, newBallPosition);
+
+                float normalVelocity = gameplay->ball.velocity.x * normalVec.x + gameplay->ball.velocity.y * normalVec.y;
+                if(normalVelocity < 0.0f){
+                    floatVector2_t newBallVelocity = gameplay->ball.velocity;
+                    newBallVelocity.x -= (1.0f + gameplay->ball.restitution) * normalVelocity * normalVec.x;
+                    newBallVelocity.y -= (1.0f + gameplay->ball.restitution) * normalVelocity * normalVec.y;
+                    gameplay_setBallVelocity(&gameplay->ball, newBallVelocity);
+                }
             }
         }
     }
-    return false;
 }
 
-static bool gameplay_isBallInHole(gameplay_t *gameplay, vector2_t ballPosition){
-    TileID tileID = gameplay_getTileAtPixel(gameplay->map, ballPosition);
+static bool gameplay_isBallInHole(gameplay_t *gameplay){
+    TileID tileID = gameplay_getTileAtPixel(gameplay->map, gameplay->ball.position);
     const tile_t *tile = assetManager_getTile(gameplay->assets, tileID);
     if(tile->type == TILE_TYPE_HOLE){
         return true;
@@ -199,20 +229,18 @@ static bool gameplay_isBallInHole(gameplay_t *gameplay, vector2_t ballPosition){
     return false;
 }
 
-static floatVector2_t gameplay_countBallPosition(gameplay_t *gameplay, uint32_t deltaTime_ms){
+static void gameplay_countNewBallPosition(gameplay_t *gameplay, uint32_t deltaTime_ms){
     float dt_s = deltaTime_ms / 1000.0f;
     
-    gameplay->ball.velocity.x += gameplay->ball.acceleration.x * dt_s;
-    gameplay->ball.velocity.y += gameplay->ball.acceleration.y * dt_s;
+    floatVector2_t newBallVelocity = gameplay->ball.velocity;
+    newBallVelocity.x += gameplay->ball.acceleration.x * dt_s;
+    newBallVelocity.y += gameplay->ball.acceleration.y * dt_s;
+    gameplay_setBallVelocity(&gameplay->ball, newBallVelocity);
 
-    gameplay->ball.velocity.x = clampf(gameplay->ball.velocity.x, MIN_VELOCITY, MAX_VELOCITY);
-    gameplay->ball.velocity.y = clampf(gameplay->ball.velocity.y, MIN_VELOCITY, MAX_VELOCITY);
-
-    floatVector2_t newFloatPosition = gameplay->ball.floatPosition;
-    newFloatPosition.x += gameplay->ball.velocity.x * dt_s;
-    newFloatPosition.y += gameplay->ball.velocity.y * dt_s;
-
-    return newFloatPosition;
+    floatVector2_t newBallPosition = gameplay->ball.floatPosition;
+    newBallPosition.x += gameplay->ball.velocity.x * dt_s;
+    newBallPosition.y += gameplay->ball.velocity.y * dt_s;
+    gameplay_setBallPosition(&gameplay->ball, newBallPosition);
 }
 
 void gameplay_setBallAtStartingPosition(ball_t *ball, map_t *map){
@@ -229,56 +257,20 @@ void gameplay_setBallAtStartingPosition(ball_t *ball, map_t *map){
 }
 
 static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTime_ms){
-
-    input_t *input = gameplay->input;
-    gameplay->ball.acceleration.x = 0.0f;
-    gameplay->ball.acceleration.y = 0.0f;
-
-    /*
-    button = input_getButton(input, BUTTON_UP);
-    if(button_isPressed(button)){
-        gameplay->ball.acceleration.y = -60.0f;
-    }
-    button = input_getButton(input, BUTTON_DOWN);
-    if(button_isPressed(button)){
-        gameplay->ball.acceleration.y = 60.0f;
-    }
-    button = input_getButton(input, BUTTON_LEFT);
-    if(button_isPressed(button)){
-        gameplay->ball.acceleration.x = -60.0f;
-    }
-    button = input_getButton(input, BUTTON_RIGHT);
-    if(button_isPressed(button)){
-        gameplay->ball.acceleration.x = 60.0f;
-    }
-        */
-    //joystick = input_getJoystick(input, LEFT_ANALOG);
-    
-    //gameplay->ball.acceleration.x = joystick_getPosition_x(joystick) / 10;
-    //gameplay->ball.acceleration.y = joystick_getPosition_y(joystick) / 10;
-
-    imu_t *imu = input_getImu(input);
+    imu_t *imu = input_getImu(gameplay->input);
     orientation_t orient = imu_getOrientation_rad(imu);
-    gameplay->ball.acceleration.x = GRAVITATIONAL_ACCELERATION * sinf(orient.roll);
-    gameplay->ball.acceleration.y = GRAVITATIONAL_ACCELERATION * sinf(orient.pitch);
+
+    gameplay->ball.acceleration.x = -GRAVITATIONAL_ACCELERATION * sinf(orient.pitch);
+    gameplay->ball.acceleration.y = -GRAVITATIONAL_ACCELERATION * sinf(orient.roll);
     
-    floatVector2_t newFloatPosition = gameplay_countBallPosition(gameplay, deltaTime_ms);
-    vector2_t newPosition;
+    gameplay_countNewBallPosition(gameplay, deltaTime_ms);
+
+    gameplay_resolveBallCollision(gameplay);
     
-    newPosition.x = (int16_t)floatToInt(newFloatPosition.x);
-    newPosition.y = (int16_t)floatToInt(newFloatPosition.y);
- 
-    if(gameplay_checkBallCollision(gameplay, newPosition)){
-        gameplay->ball.velocity.x = 0.0f;
-        gameplay->ball.velocity.y = 0.0f;
-        return GAMEPLAY_ACTION_NONE; 
-    }
-    if(gameplay_isBallInHole(gameplay, newPosition)){
-        //gameplay_setBallAtStartingPosition(&gameplay->ball, gameplay->map);
+    if(gameplay_isBallInHole(gameplay)){
         return GAMEPLAY_ACTION_GAME_OVER;
     }
-    gameplay->ball.position = newPosition;
-    gameplay->ball.floatPosition = newFloatPosition;
+
     return GAMEPLAY_ACTION_NONE;  
 }
 
@@ -291,6 +283,13 @@ void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *assets,
     
     const sprite_t *sprite = assetManager_getSprite(assets, spriteId);
     gameplay->ball.radius = (uint8_t)(sprite->size.width / 2);
+    gameplay->ball.restitution = 0.5f;
+
+    gameplay->ball.movementBounds.position.x = map->tileSize_pixels.width;
+    gameplay->ball.movementBounds.position.y = map->tileSize_pixels.height;
+    gameplay->ball.movementBounds.size.width = map->size_tiles.width * (map->tileSize_pixels.width - 1);
+    gameplay->ball.movementBounds.size.height = map->size_tiles.height * (map->tileSize_pixels.height -1);
+
     gameplay->ball.id = spriteId;
 
     gameplay->wasLaunched = false;

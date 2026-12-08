@@ -21,7 +21,9 @@
 #include "adc.h"
 #include "dma.h"
 #include "i2c.h"
+#include "my_uart.h"
 #include "spi.h"
+#include "stm32l476xx.h"
 #include "usart.h"
 #include "gpio.h"
 
@@ -134,6 +136,8 @@ int main(void)
   /* USER CODE BEGIN 2 */
 
 
+SCnSCB->ACTLR |= SCnSCB_ACTLR_DISDEFWBUF_Msk;
+
   my_uart_init(&debugUart, &huart2);
   assetManager_init(&assets);
   renderer_init(&renderer, &ili, &assets, ILI9341_WHITE);
@@ -186,22 +190,13 @@ int main(void)
         sprintf(text, "%d fps", avgFps);
         vector2_t pos = {0, 0};
         renderer_drawText_noBackgroung(&renderer, FONT_GOTH, text, pos, ILI9341_BLACK);
-        //debug("fps: %d\n", avgFps);
+        my_uart_printf(&debugUart, "fps: %d", avgFps);
         fpsIdx = 0;
       }
       else{
         fpsIdx++;
       }
-
-      uartCounter++;
       previousTime = HAL_GetTick();
-    }
-    if(uartCounter > 10){
-      uartCounter = 0;
-      
-      my_uart_printf(&debugUart, "pitch = %.2f\n", orient.pitch);
-      my_uart_printf(&debugUart, "roll = %.2f\n", orient.roll);
-      my_uart_printf(&debugUart, "yaw = %.2f\n", orient.yaw);
     }
     /* USER CODE END WHILE */
 
