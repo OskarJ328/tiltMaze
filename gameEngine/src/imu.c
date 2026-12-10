@@ -50,7 +50,7 @@ static void imu_countPitch_deg(imu_t *imu, float dt_s){
 
 static void imu_countRoll_deg(imu_t *imu, float dt_s){
     float numerator = imu->accel_g.y;
-    float denominator = sqrtf(imu->accel_g.x * imu->accel_g.x + imu->accel_g.z + imu->accel_g.z);
+    float denominator = sqrtf(imu->accel_g.x * imu->accel_g.x + imu->accel_g.z * imu->accel_g.z);
     imu->orientation_deg.roll = complementary_countAngle(imu, imu->orientation_deg.roll, numerator, denominator, imu->gyro_deg_s.x, dt_s);
     my_uart_printf(&debugUart, "imu: roll = %.02f deg\n", imu->orientation_deg.roll);
 }
