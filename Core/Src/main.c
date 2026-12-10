@@ -20,7 +20,9 @@
 #include "main.h"
 #include "adc.h"
 #include "dma.h"
+#include "fonts.h"
 #include "i2c.h"
+#include "ili9341.h"
 #include "my_uart.h"
 #include "spi.h"
 #include "stm32l476xx.h"
@@ -136,7 +138,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
 
 
-SCnSCB->ACTLR |= SCnSCB_ACTLR_DISDEFWBUF_Msk;
+//SCnSCB->ACTLR |= SCnSCB_ACTLR_DISDEFWBUF_Msk;
 
   my_uart_init(&debugUart, &huart2);
   assetManager_init(&assets);
@@ -162,7 +164,9 @@ SCnSCB->ACTLR |= SCnSCB_ACTLR_DISDEFWBUF_Msk;
   {
     currentTime = HAL_GetTick();
     if(currentTime - previousTime > LOOP_PERIOD_MS){
-
+      my_uart_printf(&debugUart, "lp=%d\n", currentTime - previousTime);
+      previousTime = HAL_GetTick();
+      
       input_update(&input, LOOP_PERIOD_MS);
       game_update(&game, LOOP_PERIOD_MS);
       game_render(&game);
@@ -189,14 +193,14 @@ SCnSCB->ACTLR |= SCnSCB_ACTLR_DISDEFWBUF_Msk;
         char text[10];
         sprintf(text, "%d fps", avgFps);
         vector2_t pos = {0, 0};
-        renderer_drawText_noBackgroung(&renderer, FONT_GOTH, text, pos, ILI9341_BLACK);
-        my_uart_printf(&debugUart, "fps: %d", avgFps);
+        renderer_drawText_noBackgroung(&renderer, FONT_PIXEL, text, pos, ILI9341_GREEN);
+        //my_uart_printf(&debugUart, "fps: %d", avgFps);
         fpsIdx = 0;
       }
       else{
         fpsIdx++;
       }
-      previousTime = HAL_GetTick();
+      
     }
     /* USER CODE END WHILE */
 
