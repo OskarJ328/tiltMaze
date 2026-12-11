@@ -4,15 +4,15 @@
 
 
 */
-
 #define MAX_VELOCITY 20.0f
 
 #define GRAVITATIONAL_ACCELERATION 9.81f
 
 #include "gameplay.h"
+#include "gameplayRenderer.h"
 #include "ui.h"
 #include "utils.h"
-
+#include "debug.h"
 #include "math.h"
 
 
@@ -187,7 +187,7 @@ static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTi
 
     gameplay->ball.acceleration.x = -GRAVITATIONAL_ACCELERATION * sinf(orient.pitch);
     gameplay->ball.acceleration.y = -GRAVITATIONAL_ACCELERATION * sinf(orient.roll);
-    
+
     gameplay_countNewBallPosition(gameplay, deltaTime_ms);
 
     gameplay_resolveBallCollision(gameplay);
@@ -247,8 +247,12 @@ void gameplay_render(gameplay_t *gameplay, renderer_t *renderer){
         uint8_t thresholds[3] = {33, 66, 100};
         ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
         renderer_drawMap(renderer, gameplay->map->id);
+        
     }
     else{
-        renderer_drawMovingObject(renderer, gameplay->ball.id, gameplay->map->id, gameplay->ball.position);
+        imu_t *imu = input_getImu(gameplay->input);
+        orientation_t orient = imu_getOrientation_rad(imu);
+        //renderer_drawMovingObject(renderer, gameplay->ball.id, gameplay->map->id, gameplay->ball.position);
+        gameplayRenderer_drawBall(renderer, gameplay->map->id, gameplay->ball.id, gameplay->ball.floatPosition, -orient.pitch,- orient.roll);
     }
 }

@@ -137,9 +137,6 @@ int main(void)
   MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
 
-
-//SCnSCB->ACTLR |= SCnSCB_ACTLR_DISDEFWBUF_Msk;
-
   my_uart_init(&debugUart, &huart2);
   assetManager_init(&assets);
   renderer_init(&renderer, &ili, &assets, ILI9341_WHITE);
