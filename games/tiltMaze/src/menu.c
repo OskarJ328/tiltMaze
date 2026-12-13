@@ -130,8 +130,8 @@ static void menu_drawOption(){
 static void menu_renderMainWindow(menu_t *menu, renderer_t *renderer){
     if(!menu->buttonGraphics_wereCreated){
         Size screenSize;
-        screenSize.width = renderer->ili9341->width;
-        screenSize.height = renderer->ili9341->height;
+        screenSize.width = renderer->ili9341.width;
+        screenSize.height = renderer->ili9341.height;
 
         menu_createButtonGraphics(menu->am, screenSize);
 

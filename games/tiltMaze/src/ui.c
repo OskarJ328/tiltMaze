@@ -149,8 +149,8 @@ void ui_drawScreenBackground(renderer_t *renderer, SpriteID *sprites, uint8_t sp
     }
     const sprite_t *sprite = assetManager_getSprite(renderer->am, sprites[0]);
     Size screen_sprites;
-    screen_sprites.width = renderer->ili9341->width / sprite->size.width;
-    screen_sprites.height = renderer->ili9341->height / sprite->size.height;
+    screen_sprites.width = renderer->ili9341.width / sprite->size.width;
+    screen_sprites.height = renderer->ili9341.height / sprite->size.height;
 
     for(uint8_t x = 0; x < screen_sprites.width; x++){
         for(uint8_t y = 0; y < screen_sprites.height; y++){

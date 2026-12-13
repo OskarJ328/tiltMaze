@@ -28,11 +28,11 @@ typedef struct{
     gameOver_t gameOver;
 
     input_t *input;
-    renderer_t *renderer;
+    renderer_t renderer;
     assetManager_t *am;
     MapID mapID;
 }game_t;
 
-void game_init(game_t *game, input_t *input, renderer_t *renderer, assetManager_t *am);
+void game_init(game_t *game, input_t *input, assetManager_t *am);
 void game_update(game_t *game, uint32_t deltaTime_ms);
 void game_render(game_t *game);

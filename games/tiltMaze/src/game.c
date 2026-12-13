@@ -1,12 +1,14 @@
 #include "game.h"
+#include "renderer.h"
 #include "ui.h"
 
 
-void game_init(game_t *game, input_t *input, renderer_t *renderer, assetManager_t *am){
+void game_init(game_t *game, input_t *input, assetManager_t *am){
     game->input = input;
-    game->renderer = renderer;
     game->mapID = MAP_FANTASY_2;
     game->state = GAME_STATE_MENU;
+
+    renderer_init(&game->renderer, am, ILI9341_WHITE);
 
     menu_init(&game->menu, input, am);
     gameplay_init(&game->gameplay, input, am, game->mapID);
@@ -46,13 +48,13 @@ void game_update(game_t *game, uint32_t deltaTime_ms){
 void game_render(game_t *game){
     switch (game->state){
     case GAME_STATE_MENU:
-        menu_render(&game->menu, game->renderer);
+        menu_render(&game->menu, &game->renderer);
         break;
     case GAME_STATE_PLAYING:
-        gameplay_render(&game->gameplay, game->renderer);
+        gameplay_render(&game->gameplay, &game->renderer);
         break;
     case GAME_STATE_GAME_OVER:
-        gameOver_render(&game->gameOver, game->renderer);
+        gameOver_render(&game->gameOver, &game->renderer);
         break;
     default:
         break;

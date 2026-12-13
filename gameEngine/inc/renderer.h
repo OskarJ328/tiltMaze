@@ -8,13 +8,13 @@
 
 
 typedef struct {
-    ili9341_t       *ili9341;
+    ili9341_t       ili9341;
     assetManager_t  *am;
     color_t         backgroundColor;
 }renderer_t;
 
 
-void renderer_init(renderer_t *renderer, ili9341_t *ili9341, assetManager_t *am, color_t backgroundColor);
+void renderer_init(renderer_t *renderer, assetManager_t *am, color_t backgroundColor);
 void renderer_setBackgroundColor(renderer_t *renderer, color_t color);
 
 void renderer_clear(renderer_t *renderer, color_t color);

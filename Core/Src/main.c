@@ -20,10 +20,7 @@
 #include "main.h"
 #include "adc.h"
 #include "dma.h"
-#include "fonts.h"
 #include "i2c.h"
-#include "ili9341.h"
-#include "my_uart.h"
 #include "spi.h"
 #include "stm32l476xx.h"
 #include "usart.h"
@@ -57,19 +54,6 @@
 
 /* USER CODE BEGIN PV */
 assetManager_t assets;
-renderer_t renderer;
-ili9341_t ili = {
-  .csPort = CS_GPIO_Port,
-  .csPin = CS_Pin,
-  .resPort = RESET_GPIO_Port,
-  .resPin = RESET_Pin,
-  .dcPort = DC_GPIO_Port,
-  .dcPin = DC_Pin,
-  .spiHandle = &hspi1,
-  .height = ILI9341_HEIGHT,
-  .width = ILI9341_WIDTH,
-  .colorFormat = BGR
-};
 
 input_t input;
 button_t resumeButton;
@@ -139,11 +123,10 @@ int main(void)
 
   my_uart_init(&debugUart, &huart2);
   assetManager_init(&assets);
-  renderer_init(&renderer, &ili, &assets, ILI9341_WHITE);
 
   input_init(&input);
   inputConfig_init(&input);
-  game_init(&game, &input, &renderer, &assets);
+  game_init(&game, &input, &assets);
 
   joystick_t *joystick;
   joystick = input_getJoystick(&input, LEFT_ANALOG);
@@ -156,7 +139,7 @@ int main(void)
   {
     currentTime = HAL_GetTick();
     if(currentTime - previousTime > LOOP_PERIOD_MS){
-      my_uart_printf(&debugUart, "lp=%d\n", currentTime - previousTime);
+      //my_uart_printf(&debugUart, "lp=%d\n", currentTime - previousTime);
       previousTime = HAL_GetTick();
       
       input_update(&input, LOOP_PERIOD_MS);
@@ -184,9 +167,9 @@ int main(void)
         uint16_t avgFps = sum / ARRAY_SIZE(last50fps);
         char text[10];
         sprintf(text, "%d fps", avgFps);
-        vector2_t pos = {0, 0};
-        renderer_drawText_noBackgroung(&renderer, FONT_PIXEL, text, pos, ILI9341_GREEN);
-        //my_uart_printf(&debugUart, "fps: %d", avgFps);
+        //vector2_t pos = {0, 0};
+        //renderer_drawText_noBackgroung(&renderer, FONT_PIXEL, text, pos, ILI9341_GREEN);
+        my_uart_printf(&debugUart, "fps: %d", avgFps);
         fpsIdx = 0;
       }
       else{

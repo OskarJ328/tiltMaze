@@ -25,8 +25,8 @@ void gameOver_render(gameOver_t *gameOver, renderer_t *renderer){
         rectangle_t screen;
         screen.position.x = 0;
         screen.position.y = 0;
-        screen.size.width = renderer->ili9341->width;
-        screen.size.height = renderer->ili9341->height;
+        screen.size.width = renderer->ili9341.width;
+        screen.size.height = renderer->ili9341.height;
     
         ui_drawTextInRectangle(renderer, screen, FONT_BIG, ILI9341_BLACK, "GAME OVER");
 

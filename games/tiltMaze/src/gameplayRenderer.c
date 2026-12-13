@@ -269,7 +269,7 @@ void gameplayRenderer_drawBall(renderer_t *renderer, MapID mapID, SpriteID ballS
         return;
     }
 
-    map_CountOffset(map, renderer->ili9341->width, renderer->ili9341->height);
+    map_CountOffset(map, renderer->ili9341.width, renderer->ili9341.height);
     float ballRadius = (float)ballSprite->size.width / 2.0f;
 
     // wyznaczanie wektora światła L i położenia cienia na planszy na podstawie przechylenia konsoli
@@ -408,5 +408,5 @@ void gameplayRenderer_drawBall(renderer_t *renderer, MapID mapID, SpriteID ballS
         .Width  = finalSpriteSize_pxl.width,
         .Height = finalSpriteSize_pxl.height
     };
-    ILI9341_drawImage(renderer->ili9341, map->offset.x + finalSpriteOffset_pxl.x, map->offset.y + finalSpriteOffset_pxl.y, &finalSpriteImage);
+    ILI9341_drawImage(&renderer->ili9341, map->offset.x + finalSpriteOffset_pxl.x, map->offset.y + finalSpriteOffset_pxl.y, &finalSpriteImage);
 }

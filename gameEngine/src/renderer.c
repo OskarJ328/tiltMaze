@@ -12,16 +12,29 @@
 #include "string.h"
 
 
-void renderer_init(renderer_t *renderer, ili9341_t *ili9341, assetManager_t *am, color_t backgroundColor){
+void renderer_init(renderer_t *renderer, assetManager_t *am, color_t backgroundColor){
+    ili9341_t ili9341 = {
+        .csPort = CS_GPIO_Port,
+        .csPin = CS_Pin,
+        .resPort = RESET_GPIO_Port,
+        .resPin = RESET_Pin,
+        .dcPort = DC_GPIO_Port,
+        .dcPin = DC_Pin,
+        .spiHandle = &hspi1,
+        .height = ILI9341_HEIGHT,
+        .width = ILI9341_WIDTH,
+        .colorFormat = BGR
+    };
+    
     renderer->ili9341 = ili9341;
     renderer->am = am;
     renderer->backgroundColor = backgroundColor;
 
     
-    ILI9341_init(renderer->ili9341);
-    ILI9341_fillScreen(renderer->ili9341, renderer->backgroundColor);
-    ILI9341_swapAxes(renderer->ili9341);
-    ILI9341_invertAxis(renderer->ili9341, invertBoth);
+    ILI9341_init(&renderer->ili9341);
+    ILI9341_fillScreen(&renderer->ili9341, renderer->backgroundColor);
+    ILI9341_swapAxes(&renderer->ili9341);
+    ILI9341_invertAxis(&renderer->ili9341, invertBoth);
 
 }
 
@@ -30,11 +43,11 @@ void renderer_setBackgroundColor(renderer_t *renderer, color_t color){
 }
 
 void renderer_drawPixel(renderer_t *renderer, vector2_t position, color_t color){
-    ILI9341_drawPixel(renderer->ili9341, position.x, position.y, color);
+    ILI9341_drawPixel(&renderer->ili9341, position.x, position.y, color);
 }
 
 void renderer_drawRectangle(renderer_t *renderer, rectangle_t rectangle, color_t color){
-    ILI9341_drawRectangle(renderer->ili9341, rectangle.position.x, rectangle.position.y, rectangle.size.width, rectangle.size.height, color);
+    ILI9341_drawRectangle(&renderer->ili9341, rectangle.position.x, rectangle.position.y, rectangle.size.width, rectangle.size.height, color);
 }
 
 void renderer_drawSprite(renderer_t *renderer, SpriteID id, vector2_t position){
@@ -43,7 +56,7 @@ void renderer_drawSprite(renderer_t *renderer, SpriteID id, vector2_t position){
         return;
     }
     image_t spriteImage = {sprite->data, sprite->size.width, sprite->size.height};
-    ILI9341_drawImage(renderer->ili9341, position.x, position.y, &spriteImage);
+    ILI9341_drawImage(&renderer->ili9341, position.x, position.y, &spriteImage);
 }
 
 void renderer_drawTile(renderer_t *renderer, TileID id, vector2_t position){
@@ -55,7 +68,7 @@ void renderer_drawTile(renderer_t *renderer, TileID id, vector2_t position){
 }
 
 void renderer_clear(renderer_t *renderer, color_t color){
-    ILI9341_fillScreen(renderer->ili9341, color);
+    ILI9341_fillScreen(&renderer->ili9341, color);
 }
 
 void renderer_drawMap(renderer_t *renderer, MapID id){
@@ -63,7 +76,7 @@ void renderer_drawMap(renderer_t *renderer, MapID id){
     if(map == NULL){
         return;
     }
-    map_CountOffset(map, renderer->ili9341->width, renderer->ili9341->height);
+    map_CountOffset(map, renderer->ili9341.width, renderer->ili9341.height);
     for(uint8_t y = 0; y < map->size_tiles.height; y++){
         for(uint8_t x = 0; x < map->size_tiles.width; x++){
             vector2_t position;
@@ -105,7 +118,7 @@ void renderer_drawText(renderer_t *renderer, FontID id, const char *text, vector
     if(font == NULL){
         return;
     }
-    ILI9341_writeString(renderer->ili9341, position.x, position.y, font, text, strlen(text), color, renderer->backgroundColor);
+    ILI9341_writeString(&renderer->ili9341, position.x, position.y, font, text, strlen(text), color, renderer->backgroundColor);
 }
 
 void renderer_drawText_noBackgroung(renderer_t *renderer, FontID id, const char *text, vector2_t position, color_t color){
@@ -113,7 +126,7 @@ void renderer_drawText_noBackgroung(renderer_t *renderer, FontID id, const char 
     if(font == NULL){
         return;
     }
-    ILI9341_writeStringWithoutBackground(renderer->ili9341, position.x, position.y, font, text, strlen(text), color);
+    ILI9341_writeStringWithoutBackground(&renderer->ili9341, position.x, position.y, font, text, strlen(text), color);
 }
 
 void renderer_drawText_spriteBackground(renderer_t *renderer, FontID fontID, const char *text, vector2_t position, color_t color, SpriteID backgroundID){
@@ -130,7 +143,7 @@ void renderer_drawText_spriteBackground(renderer_t *renderer, FontID fontID, con
         .Width = sprite->size.width,
         .Height = sprite->size.height
     };
-    ILI9341_writeString_2(renderer->ili9341, position.x, position.y, font, text, strlen(text), color, &image);
+    ILI9341_writeString_2(&renderer->ili9341, position.x, position.y, font, text, strlen(text), color, &image);
 }
 
 /*
@@ -148,7 +161,7 @@ void renderer_drawMovingObject(renderer_t *renderer, SpriteID spriteId, MapID ma
     if(object_sprite == NULL || map == NULL){
         return;
     }
-    map_CountOffset(map, renderer->ili9341->width, renderer->ili9341->height);
+    map_CountOffset(map, renderer->ili9341.width, renderer->ili9341.height);
     
     vector2_t object_TopLeft_pxl;
     object_TopLeft_pxl.x = position.x - object_sprite->size.width / 2;
@@ -219,5 +232,5 @@ void renderer_drawMovingObject(renderer_t *renderer, SpriteID spriteId, MapID ma
         }
     }
     image_t returnSpriteImage = {returnSpriteData, returnSpriteSize_pxl.width, returnSpriteSize_pxl.height};
-    ILI9341_drawImage(renderer->ili9341, map->offset.x + returnSpriteOffest_pxl.x, map->offset.y + returnSpriteOffest_pxl.y, &returnSpriteImage);
+    ILI9341_drawImage(&renderer->ili9341, map->offset.x + returnSpriteOffest_pxl.x, map->offset.y + returnSpriteOffest_pxl.y, &returnSpriteImage);
 }
