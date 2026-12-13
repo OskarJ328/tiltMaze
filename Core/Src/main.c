@@ -53,8 +53,6 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-assetManager_t assets;
-
 input_t input;
 button_t resumeButton;
 button_t pauseButton;
@@ -122,11 +120,11 @@ int main(void)
   /* USER CODE BEGIN 2 */
 
   my_uart_init(&debugUart, &huart2);
-  assetManager_init(&assets);
+  
 
   input_init(&input);
   inputConfig_init(&input);
-  game_init(&game, &input, &assets);
+  game_init(&game, &input);
 
   joystick_t *joystick;
   joystick = input_getJoystick(&input, LEFT_ANALOG);

@@ -1,18 +1,20 @@
 #include "game.h"
+#include "assetManager.h"
 #include "renderer.h"
 #include "ui.h"
 
 
-void game_init(game_t *game, input_t *input, assetManager_t *am){
+void game_init(game_t *game, input_t *input){
     game->input = input;
     game->mapID = MAP_FANTASY_2;
     game->state = GAME_STATE_MENU;
 
-    renderer_init(&game->renderer, am, ILI9341_WHITE);
-
-    menu_init(&game->menu, input, am);
-    gameplay_init(&game->gameplay, input, am, game->mapID);
-    gameOver_init(&game->gameOver, input, am, game->mapID);
+    assetManager_init(&game->am);
+    renderer_init(&game->renderer, &game->am, ILI9341_WHITE);
+    
+    menu_init(&game->menu, input, &game->am);
+    gameplay_init(&game->gameplay, input, &game->am, game->mapID);
+    gameOver_init(&game->gameOver, input, &game->am, game->mapID);
     //renderer_drawMap(renderer, MAP_FANTASY);
 }
 
