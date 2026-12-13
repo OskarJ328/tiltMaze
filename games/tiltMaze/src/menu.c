@@ -1,11 +1,7 @@
 #include "menu.h"
-#include "assetManager.h"
-#include "basicTypes.h"
-#include "sprite.h"
-#include "ui.h"
+#include "menu_settings.h"
 #include "utils.h"
 
-#include <stdint.h>
 
 
 #define JOYSTICK_UP 80.0f
@@ -60,6 +56,8 @@ void menu_init(menu_t *menu, input_t *input, assetManager_t *am){
     menu->window_wasRendered = false;
     menu->option_wasRendered = false;
     menu->buttonGraphics_wereCreated = false;
+
+    menu_settings_init(&menu->settings, input, am);
 }
 
 menuAction_t menu_update(menu_t *menu){
@@ -82,7 +80,7 @@ menuAction_t menu_update(menu_t *menu){
             }
             else if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_DOWN)){
                 menu->option_wasRendered = false;
-                menu->mainOption = MENU_MAIN_INFO;
+                menu->mainOption = MENU_MAIN_SETTINGS;
             }
             break;
 
@@ -95,18 +93,40 @@ menuAction_t menu_update(menu_t *menu){
             }
             if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_UP)){
                 menu->option_wasRendered = false;
-                menu->mainOption = MENU_MAIN_NEW_GAME;
+                menu->mainOption = MENU_MAIN_SETTINGS;
             }
             else if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_DOWN)){
                 menu->option_wasRendered = false;
                 menu->mainOption = MENU_MAIN_NEW_GAME;
             }
             break;
-
+        case MENU_MAIN_SETTINGS:
+            if(button_wasPressed(button_confirm)){
+                menu->window_wasRendered = false;
+                menu->option_wasRendered = false;
+                menu->window = MENU_WINDOW_SETTINGS;
+            }
+            if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_UP)){
+                menu->option_wasRendered = false;
+                menu->mainOption = MENU_MAIN_NEW_GAME;
+            }
+            else if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_DOWN)){
+                menu->option_wasRendered = false;
+                menu->mainOption = MENU_MAIN_INFO;
+            }
+            break;
         default:
             break;
             
         }
+        break;
+    case MENU_WINDOW_SETTINGS:
+        if(menu_settingsUpdate(&menu->settings) == MENU_SETTINGS_ACTION_BACK){
+            menu->window_wasRendered = false;
+            menu->option_wasRendered = false;
+            menu->window = MENU_WINDOW_MAIN;
+        }
+        break;
     case MENU_WINDOW_INFO:
         if(button_wasPressed(button_back)){
             menu->window_wasRendered = false;
@@ -177,15 +197,22 @@ void menu_render(menu_t *menu, renderer_t *renderer){
             switch(menu->mainOption){
             case MENU_MAIN_NEW_GAME:
                 ui_unpointAtButton(renderer, &info_buttonGraphic);
+                ui_unpointAtButton(renderer, &settings_buttonGraphic);
                 ui_pointAtButton(renderer, &newGame_buttonGraphic);
                 //ui_clearButtonPointer(renderer, btnGrph_info);
                 //ui_drawButtonPointer(renderer, btnGrph_newGame);
                 break;
             case MENU_MAIN_INFO:
                 ui_unpointAtButton(renderer, &newGame_buttonGraphic);
+                ui_unpointAtButton(renderer, &settings_buttonGraphic);
                 ui_pointAtButton(renderer, &info_buttonGraphic);
                 //ui_clearButtonPointer(renderer, btnGrph_newGame);
                 //ui_drawButtonPointer(renderer, btnGrph_info);
+                break;
+            case MENU_MAIN_SETTINGS:
+                ui_unpointAtButton(renderer, &newGame_buttonGraphic);
+                ui_unpointAtButton(renderer, &info_buttonGraphic);
+                ui_pointAtButton(renderer, &settings_buttonGraphic);
                 break;
             default:
                 break;
@@ -193,6 +220,9 @@ void menu_render(menu_t *menu, renderer_t *renderer){
             menu->option_wasRendered = true;
         }
 
+        break;
+    case MENU_WINDOW_SETTINGS:
+        menu_settingsRender(&menu->settings, renderer);        
         break;
     case MENU_WINDOW_INFO:
         if(!menu->window_wasRendered){

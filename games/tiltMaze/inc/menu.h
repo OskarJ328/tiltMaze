@@ -1,10 +1,6 @@
 #pragma once
 
-#include "assetManager.h"
-#include "basicTypes.h"
-#include "input.h"
-#include "renderer.h"
-#include "ui.h"
+#include "menu_settings.h"
 
 typedef enum{
     MENU_ACTION_NONE,
@@ -13,11 +9,13 @@ typedef enum{
 
 typedef enum{
     MENU_WINDOW_MAIN,
+    MENU_WINDOW_SETTINGS,
     MENU_WINDOW_INFO
 }menuWindow_t;
 
 typedef enum{
     MENU_MAIN_NEW_GAME,
+    MENU_MAIN_SETTINGS,
     MENU_MAIN_INFO
 }menu_mainOption_t;
 
@@ -31,6 +29,9 @@ typedef struct{
     bool buttonGraphics_wereCreated;
     bool window_wasRendered;
     bool option_wasRendered;
+
+    menu_settings_t settings;
+
 }menu_t;
 
 

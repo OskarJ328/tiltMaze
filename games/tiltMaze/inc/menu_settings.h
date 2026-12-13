@@ -1,0 +1,50 @@
+#pragma once
+
+#include "assetManager.h"
+#include "input.h"
+#include "renderer.h"
+#include "ui.h"
+
+typedef enum
+{
+    MENU_SETTINGS_ACTION_NONE,
+    MENU_SETTINGS_ACTION_BACK
+
+}menu_settingsAction_t;
+
+typedef enum
+{
+    MENU_SETTINGS_MAIN_MAP,
+    MENU_SETTINGS_MAIN_STYLE,
+    MENU_SETTINGS_MAP_EASY,
+    MENU_SETTINGS_MAP_NORMAL,
+    MENU_SETTINGS_STYLE_ICE,
+    MENU_SETTINGS_STYLE_WOOD
+
+}menu_settingsOption_t;
+
+typedef enum
+{
+    MENU_SETTINGS_WINDOW_MAP,
+    MENU_SETTINGS_WINDOW_STYLE,
+    MENU_SETTINGS_WINDOW_MAIN
+
+}menu_settingsWindow_t;
+
+typedef struct
+{
+    input_t *input;
+    assetManager_t *am;
+    ButtonGraphic buttonGraphics[6];
+    menu_settingsOption_t option;
+    menu_settingsWindow_t window;
+
+    bool window_wasRendered;
+    bool option_wasRendered;
+    bool buttonGraphics_wereCreated;
+
+}menu_settings_t;
+
+void menu_settings_init(menu_settings_t *settings, input_t *input, assetManager_t *am);
+menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings);
+void menu_settingsRender(menu_settings_t *settings, renderer_t *renderer);
