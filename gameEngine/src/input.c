@@ -8,7 +8,16 @@ static uint16_t joysticks_data[2];
 
 static imu_t imu;
 
-
+static void input_config(input_t *input){
+    input_addButton(input, BUTTON_CONFIRM, BUTTON_UP_GPIO_Port, BUTTON_UP_Pin, GPIO_PIN_RESET);
+    input_addButton(input, BUTTON_BACK, BUTTON_DOWN_GPIO_Port, BUTTON_DOWN_Pin, GPIO_PIN_RESET);
+    input_addJoystick(input, LEFT_ANALOG, &hadc1);
+    input_addImu(input, &hi2c1, GYRO_RANGE_1000DPS, ACCEL_RANGE_4G, 0.95f);
+    
+    joystick_t *joystick;
+    joystick = input_getJoystick(input, LEFT_ANALOG);
+    joystick_invertAxis_x(joystick);
+}
 
 void input_init(input_t *input){
     input->buttons = buttons;
@@ -18,7 +27,7 @@ void input_init(input_t *input){
     input->joysticksCount = ARRAY_SIZE(joysticks);
 
     input->imu = &imu;
-
+    input_config(input);
 }
 
 void input_addButton(input_t *input, ButtonID id, GPIO_TypeDef *port, uint16_t pin, GPIO_PinState activeState){

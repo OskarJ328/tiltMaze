@@ -41,7 +41,6 @@ add_executable(${CMAKE_PROJECT_NAME}
     gameEngine/src/tile.c
     gameEngine/src/input.c
     gameEngine/src/imu.c
-    gameEngine/src/inputConfig.c
     gameEngine/src/debug.c
     gameEngine/src/assets.c
     libraries/src/button.c

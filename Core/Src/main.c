@@ -30,7 +30,6 @@
 /* USER CODE BEGIN Includes */
 #include "game.h"
 #include "debug.h"
-#include "inputConfig.h"
 #include "stdio.h"
 #include "utils.h"
 /* USER CODE END Includes */
@@ -120,15 +119,8 @@ int main(void)
   /* USER CODE BEGIN 2 */
 
   my_uart_init(&debugUart, &huart2);
-  
-
   input_init(&input);
-  inputConfig_init(&input);
   game_init(&game, &input);
-
-  joystick_t *joystick;
-  joystick = input_getJoystick(&input, LEFT_ANALOG);
-  joystick_invertAxis_x(joystick);
   /* USER CODE END 2 */
 
   /* Infinite loop */
