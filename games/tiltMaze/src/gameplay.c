@@ -4,12 +4,12 @@
 
 
 */
+
 #define MAX_VELOCITY 20.0f
 
 #define GRAVITATIONAL_ACCELERATION 9.81f
 
 #include "gameplay.h"
-#include "gameplayRenderer.h"
 #include "ui.h"
 #include "utils.h"
 #include "debug.h"
@@ -92,7 +92,7 @@ static void gameplay_resolveBallCollision(gameplay_t *gameplay){
             }
             uint16_t tileIdx = y * gameplay->map->size_tiles.width + x;
             TileType tileID = gameplay->map->tileIds[tileIdx];
-            const tile_t *tile = assetManager_getTile(gameplay->assets, tileID);
+            const tile_t *tile = assetManager_getTile(gameplay->am, tileID);
             
             if(tile->type != TILE_TYPE_WALL){
                 continue;
@@ -147,7 +147,7 @@ static void gameplay_resolveBallCollision(gameplay_t *gameplay){
 
 static bool gameplay_isBallInHole(gameplay_t *gameplay){
     TileID tileID = gameplay_getTileAtPixel(gameplay->map, gameplay->ball.position);
-    const tile_t *tile = assetManager_getTile(gameplay->assets, tileID);
+    const tile_t *tile = assetManager_getTile(gameplay->am, tileID);
     if(tile->type == TILE_TYPE_HOLE){
         return true;
     }
@@ -199,14 +199,16 @@ static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTi
     return GAMEPLAY_ACTION_NONE;  
 }
 
-void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *assets, MapID mapId, SpriteID spriteId){
-    gameplay->assets = assets;
+void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am, MapID mapId){
+    gameplay->am = am;
     gameplay->input = input;
 
-    map_t *map = assetManager_getMap(assets, mapId);
+    assetsPack_t *assetsPack = assetManager_getAssetsPack(am);
+
+    map_t *map = assetManager_getMap(am, mapId);
     gameplay->map = map;
     
-    const sprite_t *sprite = assetManager_getSprite(assets, spriteId);
+    const sprite_t *sprite = assetManager_getSprite(am, assetsPack->ballID);
     gameplay->ball.radius = (uint8_t)(sprite->size.width / 2);
     gameplay->ball.restitution = 0.5f;
 
@@ -215,7 +217,7 @@ void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *assets,
     gameplay->ball.movementBounds.size.width = map->size_tiles.width * (map->tileSize_pixels.width - 1);
     gameplay->ball.movementBounds.size.height = map->size_tiles.height * (map->tileSize_pixels.height -1);
 
-    gameplay->ball.id = spriteId;
+    gameplay->ball.id = assetsPack->ballID;
 
     gameplay->wasLaunched = false;
 
@@ -243,7 +245,8 @@ gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms){
 void gameplay_render(gameplay_t *gameplay, renderer_t *renderer){
     if(!gameplay->wasLaunched){
         renderer_clear(renderer, ILI9341_WHITE);
-        SpriteID sprites[3] = {SPRITE_FLOOR_1,SPRITE_FLOOR_2, SPRITE_FLOOR_3};
+        const assetsPack_t *assets = assetManager_getAssetsPack(renderer->am); 
+        SpriteID sprites[3] = {assets->floorID_1, assets->floorID_2, assets->floorID_3};
         uint8_t thresholds[3] = {33, 66, 100};
         ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
         renderer_drawMap(renderer, gameplay->map->id);

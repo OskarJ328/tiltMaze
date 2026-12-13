@@ -1,4 +1,5 @@
 #include "menu.h"
+#include "assetManager.h"
 #include "basicTypes.h"
 #include "sprite.h"
 #include "ui.h"
@@ -20,14 +21,16 @@ LETTER_NUMBER = NUMBER OF LETTERS FROM LONGEST BUTTON GRAPHIC
 RECTANGLE_WIDTH     = (LETTER_NUMBER + 2) * LETTER_WIDTH
 RECTANGLE_HEIGHT    = LETTER_HEIGHT * 2
 */
-static void menu_createButtonGraphics(assetManager_t *assets, Size screenSize){
+static void menu_createButtonGraphics(assetManager_t *am, Size screenSize){
 
-    FontID fontID = FONT_GOTH;
-    color_t defaultColor = ILI9341_WHITE;
-    color_t pointedColor = ILI9341_RED;
-    SpriteID textFrameID = SPRITE_TEXT_FRAME;
+    const assetsPack_t *assets = assetManager_getAssetsPack(am);
+    
+    FontID fontID = assets->fontID;
+    color_t defaultColor = assets->fontColor_1;
+    color_t pointedColor = assets->fontColor_2;
+    SpriteID textFrameID = assets->textFrameID;
 
-    const sprite_t *textFrame = assetManager_getSprite(assets, textFrameID);
+    const sprite_t *textFrame = assetManager_getSprite(am, textFrameID);
 
     Size btnGrphs_size = textFrame->size;
     
@@ -47,9 +50,9 @@ static void menu_createButtonGraphics(assetManager_t *assets, Size screenSize){
     ui_createButtonGraphic(&info_buttonGraphic, fontID, defaultColor, pointedColor, textFrameID, info_pos);
 }
 
-void menu_init(menu_t *menu, input_t *input, assetManager_t *assets){
+void menu_init(menu_t *menu, input_t *input, assetManager_t *am){
     menu->input = input;
-    menu->assets = assets;
+    menu->am = am;
 
     menu->mainOption = MENU_MAIN_NEW_GAME;
     menu->window = MENU_WINDOW_MAIN;
@@ -117,7 +120,7 @@ menuAction_t menu_update(menu_t *menu){
 /*
 static void menu_drawOption(){
     uint16_t text_length = strlen(text);
-    const font_t *font = assetManager_getFont(assets, id);
+    const font_t *font = assetManager_getFont(am, id);
 
 
 
@@ -130,11 +133,12 @@ static void menu_renderMainWindow(menu_t *menu, renderer_t *renderer){
         screenSize.width = renderer->ili9341->width;
         screenSize.height = renderer->ili9341->height;
 
-        menu_createButtonGraphics(menu->assets, screenSize);
+        menu_createButtonGraphics(menu->am, screenSize);
 
         menu->buttonGraphics_wereCreated = true;
     }
-    SpriteID sprites[7] = {SPRITE_FLOOR_1, SPRITE_FLOOR_2, SPRITE_FLOOR_3, SPRITE_WALL_1, SPRITE_WALL_2, SPRITE_WALL_3, SPRITE_HOLE};
+    const assetsPack_t *assets = assetManager_getAssetsPack(renderer->am);
+    SpriteID sprites[7] = {assets->floorID_1, assets->floorID_2, assets->floorID_3, assets->wallID_1, assets->wallID_2, assets->wallID_3, assets->holeID};
     uint8_t thresholds[7] = {20, 40, 60, 72, 84, 96, 100}; 
     ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
     ui_drawButton(renderer, &newGame_buttonGraphic, "New Game");

@@ -9,7 +9,7 @@
 #include <string.h>
 
 static void ui_drawSpriteColumn(renderer_t *renderer, vector2_t startingPosition, uint8_t spriteNumber, SpriteID id){
-    const sprite_t *sprite = assetManager_getSprite(renderer->assets, id);
+    const sprite_t *sprite = assetManager_getSprite(renderer->am, id);
     if(sprite == NULL){
         return;
     }
@@ -22,7 +22,7 @@ static void ui_drawSpriteColumn(renderer_t *renderer, vector2_t startingPosition
 }
 
 static void ui_drawSpriteRow(renderer_t *renderer, vector2_t startingPosition, uint8_t spriteNumber, SpriteID id){
-    const sprite_t *sprite = assetManager_getSprite(renderer->assets, id);
+    const sprite_t *sprite = assetManager_getSprite(renderer->am, id);
     if(sprite == NULL){
         return;
     }
@@ -43,7 +43,7 @@ void ui_createButtonGraphic(ButtonGraphic *buttonGraphic, FontID fontID, color_t
 }
 
 void ui_drawOuterFrame(renderer_t *renderer, rectangle_t rectangle, SpriteID id){
-    const sprite_t *sprite = assetManager_getSprite(renderer->assets, id);
+    const sprite_t *sprite = assetManager_getSprite(renderer->am, id);
     if(sprite == NULL){
         return;
     }
@@ -84,7 +84,7 @@ void ui_drawOuterFrame(renderer_t *renderer, rectangle_t rectangle, SpriteID id)
 }
 
 void ui_drawTextInRectangle(renderer_t *renderer, rectangle_t rectangle, FontID id, color_t fontColor, const char *text){
-    const font_t *font = assetManager_getFont(renderer->assets, id);
+    const font_t *font = assetManager_getFont(renderer->am, id);
 
     vector2_t rectangleCenter;
     rectangleCenter.x = rectangle.position.x + rectangle.size.width / 2;
@@ -103,7 +103,7 @@ void ui_drawTextInRectangle(renderer_t *renderer, rectangle_t rectangle, FontID 
 }
 
 static void ui_drawSpriteRectangle(renderer_t *renderer, rectangle_t rectangle, SpriteID id){
-    const sprite_t *sprite = assetManager_getSprite(renderer->assets, id);
+    const sprite_t *sprite = assetManager_getSprite(renderer->am, id);
     if(sprite == NULL){
         return;
     }
@@ -122,7 +122,7 @@ static void ui_drawSpriteRectangle(renderer_t *renderer, rectangle_t rectangle, 
 }
 
 void ui_drawButton(renderer_t *renderer, ButtonGraphic *buttonGraphic, const char *text){
-    const sprite_t *textFrame = assetManager_getSprite(renderer->assets, buttonGraphic->textFrameID);
+    const sprite_t *textFrame = assetManager_getSprite(renderer->am, buttonGraphic->textFrameID);
     if(textFrame == NULL){
         return;
     }
@@ -147,7 +147,7 @@ void ui_drawScreenBackground(renderer_t *renderer, SpriteID *sprites, uint8_t sp
     if(spritesNumber != thresholdsNumber){
         return;
     }
-    const sprite_t *sprite = assetManager_getSprite(renderer->assets, sprites[0]);
+    const sprite_t *sprite = assetManager_getSprite(renderer->am, sprites[0]);
     Size screen_sprites;
     screen_sprites.width = renderer->ili9341->width / sprite->size.width;
     screen_sprites.height = renderer->ili9341->height / sprite->size.height;

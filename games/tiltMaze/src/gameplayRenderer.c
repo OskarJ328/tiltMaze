@@ -1,9 +1,6 @@
 #include "gameplayRenderer.h"
-#include "basicTypes.h"
-#include "tile.h"
 #include "utils.h"
 #include <math.h>
-#include <stdint.h>
 #include <stdlib.h>
 
 #define MAX_TILES 16
@@ -262,12 +259,12 @@ void ball_renderDynamic3D(uint16_t *buffer, Size bufferSize,
 
 
 void gameplayRenderer_drawBall(renderer_t *renderer, MapID mapID, SpriteID ballSpriteID, floatVector2_t ballPosition, float roll_rad, float pitch_rad){
-    map_t *map = assetManager_getMap(renderer->assets, mapID);
+    map_t *map = assetManager_getMap(renderer->am, mapID);
     if(map == NULL){
         return;
     }
 
-    const sprite_t *ballSprite = assetManager_getSprite(renderer->assets, ballSpriteID);
+    const sprite_t *ballSprite = assetManager_getSprite(renderer->am, ballSpriteID);
     if(ballSprite == NULL){
         return;
     }
@@ -368,8 +365,8 @@ void gameplayRenderer_drawBall(renderer_t *renderer, MapID mapID, SpriteID ballS
     for(int16_t y = leftTopTile.y; y <= rightBottomTile.y; y++){
         for(int16_t x = leftTopTile.x; x <= rightBottomTile.x; x++){
             TileID id = map->tileIds[y * map->size_tiles.width + x];
-            const tile_t *tile     = assetManager_getTile(renderer->assets, id);
-            const sprite_t *sprite = assetManager_getSprite(renderer->assets, tile->spriteId);
+            const tile_t *tile     = assetManager_getTile(renderer->am, id);
+            const sprite_t *sprite = assetManager_getSprite(renderer->am, tile->spriteId);
 
             vector2_t localTile;
             localTile.x = x - leftTopTile.x;

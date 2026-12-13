@@ -3,7 +3,7 @@
 #include "assetManager.h"
 #include "basicTypes.h"
 #include "input.h"
-#include "renderer.h"
+#include "gameplayRenderer.h"
 
 typedef struct {
     vector2_t position;
@@ -33,7 +33,7 @@ typedef struct{
     ball_t ball;
 
     input_t *input;
-    assetManager_t *assets;
+    assetManager_t *am;
 
     bool wasLaunched;
 }gameplay_t;
@@ -41,7 +41,7 @@ typedef struct{
 
 
 
-void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *assets, MapID mapId, SpriteID spriteId);
+void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am, MapID mapId);
 void gameplay_start(gameplay_t *gameplay);
 gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms);
 void gameplay_render(gameplay_t *gameplay, renderer_t *renderer);

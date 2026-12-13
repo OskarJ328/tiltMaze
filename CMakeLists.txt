@@ -42,6 +42,8 @@ add_executable(${CMAKE_PROJECT_NAME}
     gameEngine/src/input.c
     gameEngine/src/imu.c
     gameEngine/src/inputConfig.c
+    gameEngine/src/debug.c
+    gameEngine/src/assets.c
     libraries/src/button.c
     libraries/src/joystick.c
     libraries/src/ili9341.c
@@ -55,7 +57,6 @@ add_executable(${CMAKE_PROJECT_NAME}
     games/tiltMaze/src/pauseMenu.c
     games/tiltMaze/src/gameOver.c
     games/tiltMaze/src/ui.c
-    gameEngine/src/debug.c
     games/tiltMaze/src/gameplayRenderer.c
 )
 

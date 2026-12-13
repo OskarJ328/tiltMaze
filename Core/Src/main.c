@@ -145,12 +145,7 @@ int main(void)
   inputConfig_init(&input);
   game_init(&game, &input, &renderer, &assets);
 
-
-  button_t *button;
   joystick_t *joystick;
-  floatVector2_t joystick_previousPosition = {0, 0};
-
-
   joystick = input_getJoystick(&input, LEFT_ANALOG);
   joystick_invertAxis_x(joystick);
   /* USER CODE END 2 */

@@ -12,9 +12,9 @@
 #include "string.h"
 
 
-void renderer_init(renderer_t *renderer, ili9341_t *ili9341, assetManager_t *assets, color_t backgroundColor){
+void renderer_init(renderer_t *renderer, ili9341_t *ili9341, assetManager_t *am, color_t backgroundColor){
     renderer->ili9341 = ili9341;
-    renderer->assets = assets;
+    renderer->am = am;
     renderer->backgroundColor = backgroundColor;
 
     
@@ -38,7 +38,7 @@ void renderer_drawRectangle(renderer_t *renderer, rectangle_t rectangle, color_t
 }
 
 void renderer_drawSprite(renderer_t *renderer, SpriteID id, vector2_t position){
-    const sprite_t *sprite = assetManager_getSprite(renderer->assets, id);
+    const sprite_t *sprite = assetManager_getSprite(renderer->am, id);
     if(sprite == NULL){
         return;
     }
@@ -47,7 +47,7 @@ void renderer_drawSprite(renderer_t *renderer, SpriteID id, vector2_t position){
 }
 
 void renderer_drawTile(renderer_t *renderer, TileID id, vector2_t position){
-    const tile_t *tile = assetManager_getTile(renderer->assets, id);
+    const tile_t *tile = assetManager_getTile(renderer->am, id);
     if(tile == NULL){
         return;
     }
@@ -59,7 +59,7 @@ void renderer_clear(renderer_t *renderer, color_t color){
 }
 
 void renderer_drawMap(renderer_t *renderer, MapID id){
-    map_t *map = assetManager_getMap(renderer->assets, id);
+    map_t *map = assetManager_getMap(renderer->am, id);
     if(map == NULL){
         return;
     }
@@ -76,7 +76,7 @@ void renderer_drawMap(renderer_t *renderer, MapID id){
 }
 
 void renderer_drawSpriteWithAlphaMask(renderer_t *renderer, SpriteID id, vector2_t position){
-    const sprite_t *sprite = assetManager_getSprite(renderer->assets, id);
+    const sprite_t *sprite = assetManager_getSprite(renderer->am, id);
     if(sprite == NULL){
         return;
     }
@@ -101,7 +101,7 @@ void renderer_drawSpriteWithAlphaMask(renderer_t *renderer, SpriteID id, vector2
 }
 
 void renderer_drawText(renderer_t *renderer, FontID id, const char *text, vector2_t position, color_t color){
-    const font_t *font = assetManager_getFont(renderer->assets, id);
+    const font_t *font = assetManager_getFont(renderer->am, id);
     if(font == NULL){
         return;
     }
@@ -109,7 +109,7 @@ void renderer_drawText(renderer_t *renderer, FontID id, const char *text, vector
 }
 
 void renderer_drawText_noBackgroung(renderer_t *renderer, FontID id, const char *text, vector2_t position, color_t color){
-    const font_t *font = assetManager_getFont(renderer->assets, id);
+    const font_t *font = assetManager_getFont(renderer->am, id);
     if(font == NULL){
         return;
     }
@@ -117,11 +117,11 @@ void renderer_drawText_noBackgroung(renderer_t *renderer, FontID id, const char 
 }
 
 void renderer_drawText_spriteBackground(renderer_t *renderer, FontID fontID, const char *text, vector2_t position, color_t color, SpriteID backgroundID){
-    const font_t *font = assetManager_getFont(renderer->assets, fontID);
+    const font_t *font = assetManager_getFont(renderer->am, fontID);
     if(font == NULL){
         return;
     }
-    const sprite_t *sprite = assetManager_getSprite(renderer->assets, backgroundID);
+    const sprite_t *sprite = assetManager_getSprite(renderer->am, backgroundID);
     if(sprite == NULL){
         return;
     }
@@ -143,8 +143,8 @@ void renderer_drawText_spriteBackground(renderer_t *renderer, FontID fontID, con
 // position - pozycja srodka obiektu w pixelach wedlug ukladu wspolrzednych mapy
 
 void renderer_drawMovingObject(renderer_t *renderer, SpriteID spriteId, MapID mapId, vector2_t position){
-    const sprite_t *object_sprite = assetManager_getSprite(renderer->assets, spriteId);
-    map_t *map = assetManager_getMap(renderer->assets, mapId);
+    const sprite_t *object_sprite = assetManager_getSprite(renderer->am, spriteId);
+    map_t *map = assetManager_getMap(renderer->am, mapId);
     if(object_sprite == NULL || map == NULL){
         return;
     }
@@ -183,8 +183,8 @@ void renderer_drawMovingObject(renderer_t *renderer, SpriteID spriteId, MapID ma
     for(uint16_t y = leftTopTileIdx.y; y <= rightBottomTileIdx.y; y++){
         for(uint16_t x = leftTopTileIdx.x; x <= rightBottomTileIdx.x; x++){
             TileID id = map->tileIds[y * map->size_tiles.width + x];
-            const tile_t *tile = assetManager_getTile(renderer->assets, id);
-            const sprite_t *sprite = assetManager_getSprite(renderer->assets, tile->spriteId);
+            const tile_t *tile = assetManager_getTile(renderer->am, id);
+            const sprite_t *sprite = assetManager_getSprite(renderer->am, tile->spriteId);
 
             vector2_t tileInReturnSprite;
             tileInReturnSprite.x = (x - leftTopTileIdx.x) * map->tileSize_pixels.width;

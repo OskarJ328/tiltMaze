@@ -1,8 +1,23 @@
 #include "assetManager.h"
 #include "stddef.h"
+#include "tile.h"
 #include "utils.h"
 
-void assetManager_init(assetManager_t *am){
+static void assetsPack_changeTiles(assetManager_t *am, const assetsPack_t *assets)
+{
+    const assetsPack_t *currentAssets = &am->assetsPacks[am->currentAssetsPack];
+    am->tiles[TILE_WALL_1].spriteId  = currentAssets->wallID_1;
+    am->tiles[TILE_WALL_2].spriteId  = currentAssets->wallID_2;
+    am->tiles[TILE_WALL_3].spriteId  = currentAssets->wallID_3;
+    am->tiles[TILE_FLOOR_1].spriteId = currentAssets->floorID_1;
+    am->tiles[TILE_FLOOR_2].spriteId = currentAssets->floorID_2;
+    am->tiles[TILE_FLOOR_3].spriteId = currentAssets->floorID_3;
+    am->tiles[TILE_HOLE].spriteId    = currentAssets->holeID;
+}
+
+
+void assetManager_init(assetManager_t *am)
+{
     am->sprites         = sprites;
     am->spritesCount    = ARRAY_SIZE(sprites);
 
@@ -15,6 +30,11 @@ void assetManager_init(assetManager_t *am){
 
     am->maps            = maps;
     am->mapCount        = ARRAY_SIZE(maps);
+
+    am->assetsPacks       = assetsPacks;
+    am->assetsPacksCount  = ARRAY_SIZE(assetsPacks);
+    am->currentAssetsPack = ASSETS_WOOD; 
+    assetsPack_changeTiles(am, am->assetsPacks);
 }
 
 const sprite_t *assetManager_getSprite(assetManager_t *am, SpriteID id){
@@ -43,4 +63,17 @@ map_t *assetManager_getMap(assetManager_t *am, MapID id){
         return NULL;
     }
     return &am->maps[id];
+}
+
+void assetManager_setAssetsPack(assetManager_t *am, AssetsID id){
+    if(id >= am->assetsPacksCount)
+    {
+        return;
+    }
+    am->currentAssetsPack = id;
+    assetsPack_changeTiles(am, am->assetsPacks);
+}
+
+const assetsPack_t *assetManager_getAssetsPack(assetManager_t *am){
+    return &am->assetsPacks[am->currentAssetsPack];
 }

@@ -23,7 +23,7 @@ typedef enum{
 
 typedef struct{
     input_t *input;
-    assetManager_t *assets;
+    assetManager_t *am;
     
     menuWindow_t window;
     menu_mainOption_t mainOption;
@@ -34,6 +34,6 @@ typedef struct{
 }menu_t;
 
 
-void menu_init(menu_t *menu, input_t *input, assetManager_t *assets);
+void menu_init(menu_t *menu, input_t *input, assetManager_t *am);
 menuAction_t menu_update(menu_t *menu);
 void menu_render(menu_t *menu, renderer_t *renderer);

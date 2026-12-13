@@ -2,10 +2,12 @@
 
 #include "fonts.h"
 #include "map.h"
+#include "assets.h"
+#include <stdint.h>
 
 
-
-typedef struct {
+typedef struct 
+{
     const sprite_t *sprites;
     uint16_t spritesCount;
 
@@ -15,8 +17,13 @@ typedef struct {
     map_t *maps;
     uint8_t mapCount;
 
-    const tile_t *tiles;
+    tile_t *tiles;
     uint16_t tileCount;
+
+    AssetsID currentAssetsPack;
+    const assetsPack_t *assetsPacks;
+    uint16_t assetsPacksCount;
+
 }assetManager_t;
 
 void assetManager_init(assetManager_t *am);
@@ -24,3 +31,5 @@ const sprite_t *assetManager_getSprite(assetManager_t *am, SpriteID id);
 const tile_t *assetManager_getTile(assetManager_t *am, TileID id);
 const font_t *assetManager_getFont(assetManager_t *am, FontID id);
 map_t *assetManager_getMap(assetManager_t *am, MapID id);
+void assetManager_setAssetsPack(assetManager_t *am, AssetsID id);
+const assetsPack_t *assetManager_getAssetsPack(assetManager_t *am);
