@@ -1,9 +1,14 @@
 #include "menu_settings.h"
+#include "assetManager.h"
+#include "joystick.h"
 #include "ui.h"
 #include "utils.h"
 
 #define JOYSTICK_UP 80.0f
 #define JOYSTICK_DOWN -80.0f
+#define JOYSTICK_LEFT -80.0f
+#define JOYSTICK_RIGHT 80.0f
+
 #define SPACE_BETWEEN_BUTTON_GRAPHICS_PXL 10
 
 static void createButtonGraphics(assetManager_t *am, Size screenSize, ButtonGraphic *btnGrphs)
@@ -37,13 +42,15 @@ static void createButtonGraphics(assetManager_t *am, Size screenSize, ButtonGrap
     MAP
     */
     ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_MAP_EASY], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_MAP_NORMAL], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
+    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_MAP_NORMAL], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
 
     /*
     STYLE
     */
     ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_ICE], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_WOOD], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
+    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_ICE_FAKE], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
+    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_WOOD], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
+    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_WOOD_FAKE], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
 }
 
 static void main_renderWindow(menu_settings_t *settings, renderer_t *renderer)
@@ -62,8 +69,8 @@ static void map_renderWindow(menu_settings_t *settings, renderer_t *renderer)
     SpriteID sprites[7] = {assets->floorID_1, assets->floorID_2, assets->floorID_3, assets->wallID_1, assets->wallID_2, assets->wallID_3, assets->holeID};
     uint8_t thresholds[7] = {20, 40, 60, 72, 84, 96, 100}; 
     ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
-    ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAP_EASY], "Easy Map");
-    ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAP_NORMAL], "Normal Map");
+    //ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAP_EASY], "Easy Map");
+    //ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAP_NORMAL], "Normal Map");
 }
 
 static void style_renderWindow(menu_settings_t *settings, renderer_t *renderer)
@@ -72,8 +79,8 @@ static void style_renderWindow(menu_settings_t *settings, renderer_t *renderer)
     SpriteID sprites[7] = {assets->floorID_1, assets->floorID_2, assets->floorID_3, assets->wallID_1, assets->wallID_2, assets->wallID_3, assets->holeID};
     uint8_t thresholds[7] = {20, 40, 60, 72, 84, 96, 100}; 
     ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
-    ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_ICE], "Ice Style");
-    ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_WOOD], "Wood Style");
+    //ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_ICE], "Ice Style");
+    //ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_WOOD], "Wood Style");
 }
 
 
@@ -81,7 +88,9 @@ void menu_settings_init(menu_settings_t *settings, input_t *input, assetManager_
 {
     settings->input = input;
     settings->am = am;
-    settings->option = MENU_SETTINGS_MAIN_MAP;
+    settings->main_option = MENU_SETTINGS_MAIN_MAP;
+    settings->map_option = MENU_SETTINGS_MAP_EASY;
+    settings->style_option = MENU_SETTINGS_STYLE_ICE;
     settings->window = MENU_SETTINGS_WINDOW_MAIN;
     settings->option_wasRendered = false;
     settings->window_wasRendered = false;
@@ -101,7 +110,7 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                 settings->option_wasRendered = false;
                 return MENU_SETTINGS_ACTION_BACK;
             }
-            switch(settings->option)
+            switch(settings->main_option)
             {
                 case MENU_SETTINGS_MAIN_MAP:
                     if(button_wasPressed(button_confirm))
@@ -113,12 +122,12 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                     if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_UP))
                     {
                         settings->option_wasRendered = false;
-                        settings->option = MENU_SETTINGS_MAIN_STYLE;
+                        settings->main_option = MENU_SETTINGS_MAIN_STYLE;
                     }
                     else if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_DOWN))
                     {   
                         settings->option_wasRendered = false;
-                        settings->option = MENU_SETTINGS_MAIN_STYLE;                        
+                        settings->main_option = MENU_SETTINGS_MAIN_STYLE;                        
                     }
                     break;
                 case MENU_SETTINGS_MAIN_STYLE:
@@ -131,12 +140,12 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                     if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_UP))
                     {
                         settings->option_wasRendered = false;
-                        settings->option = MENU_SETTINGS_MAIN_MAP;
+                        settings->main_option = MENU_SETTINGS_MAIN_MAP;
                     }
                     else if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_DOWN))
                     {   
                         settings->option_wasRendered = false;
-                        settings->option = MENU_SETTINGS_MAIN_MAP;                        
+                        settings->main_option = MENU_SETTINGS_MAIN_MAP;                        
                     }
                     break;
                 default:
@@ -150,6 +159,36 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                 settings->option_wasRendered = false;
                 settings->window = MENU_SETTINGS_WINDOW_MAIN;
             }
+            switch(settings->map_option)
+            {
+                case MENU_SETTINGS_MAP_EASY:
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
+                    {
+                        settings->map_option = MENU_SETTINGS_MAP_NORMAL;
+                        settings->option_wasRendered = false;
+                    }
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
+                    {
+                        settings->map_option = MENU_SETTINGS_MAP_NORMAL;
+                        settings-> option_wasRendered = false;
+                    }
+                    break;
+                case MENU_SETTINGS_MAP_NORMAL:
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
+                    {
+                        settings->map_option = MENU_SETTINGS_MAP_EASY;
+                        settings->option_wasRendered = false;
+                    }
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
+                    {
+                        settings->map_option = MENU_SETTINGS_MAP_EASY;
+                        settings-> option_wasRendered = false;
+                    } 
+                    break;
+                default:
+                    break;
+            }
+
             break;
         case MENU_SETTINGS_WINDOW_STYLE:
             if(button_wasPressed(button_back))
@@ -157,6 +196,35 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                 settings->window_wasRendered = false;
                 settings->option_wasRendered = false;
                 settings->window = MENU_SETTINGS_WINDOW_MAIN;
+            }
+            switch(settings->style_option)
+            {
+                case MENU_SETTINGS_STYLE_ICE:
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
+                    {
+                        settings->style_option = MENU_SETTINGS_STYLE_WOOD;
+                        settings->option_wasRendered = false;
+                    }
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
+                    {
+                        settings->style_option = MENU_SETTINGS_STYLE_WOOD;
+                        settings-> option_wasRendered = false;
+                    }
+                    break;
+                case MENU_SETTINGS_STYLE_WOOD:
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
+                    {
+                        settings->style_option = MENU_SETTINGS_STYLE_ICE;
+                        settings->option_wasRendered = false;
+                    }
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
+                    {
+                        settings->style_option = MENU_SETTINGS_STYLE_ICE;
+                        settings-> option_wasRendered = false;
+                    } 
+                    break;
+                default:
+                    break;
             }
             break;
         default:
@@ -186,7 +254,7 @@ void menu_settingsRender(menu_settings_t *settings, renderer_t *renderer)
             }
             if(!settings->option_wasRendered)
             {
-                switch(settings->option)
+                switch(settings->main_option)
                 {
                     case MENU_SETTINGS_MAIN_MAP:
                         ui_unpointAtButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAIN_STYLE]);
@@ -209,12 +277,54 @@ void menu_settingsRender(menu_settings_t *settings, renderer_t *renderer)
                 map_renderWindow(settings, renderer);
                 settings->window_wasRendered = true;
             }
+            if(!settings->option_wasRendered)
+            {
+                switch(settings->map_option)
+                {
+                    case MENU_SETTINGS_MAP_EASY:
+                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAP_EASY],   "Easy");       
+                        break;
+                    case MENU_SETTINGS_MAP_NORMAL:
+                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAP_NORMAL], "Normal");
+                        break;
+                    default:
+                        break;
+                }
+                settings->option_wasRendered = true;
+            }
             break;
         case MENU_SETTINGS_WINDOW_STYLE:
             if(!settings->window_wasRendered)
             {
                 style_renderWindow(settings, renderer);
                 settings->window_wasRendered = true;
+            }
+            if(!settings->option_wasRendered)
+            {
+                switch(settings->style_option)
+                {
+                    case MENU_SETTINGS_STYLE_ICE:
+                        AssetsID currentAssetsID = assetManager_getCurrentAssetsID(renderer->am);
+                        assetManager_setAssetsPack(renderer->am, ASSETS_ICE);
+                        const assetsPack_t *assets = assetManager_getAssetsPack(renderer->am);
+                        SpriteID sprites[5] = {assets->floorID_1, assets->floorID_3, assets->wallID_1, assets->wallID_3, assets->holeID};
+                        assetManager_setAssetsPack(renderer->am, currentAssetsID);
+                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_ICE], "Ice");
+                        ui_drawSpritesInButtonGraphic(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_ICE_FAKE], sprites, ARRAY_SIZE(sprites));
+                        break;
+                    case MENU_SETTINGS_STYLE_WOOD:
+                        currentAssetsID = assetManager_getCurrentAssetsID(renderer->am);
+                        assetManager_setAssetsPack(renderer->am, ASSETS_WOOD);
+                        assets = assetManager_getAssetsPack(renderer->am);
+                        SpriteID spritess[5] = {assets->floorID_1, assets->floorID_3, assets->wallID_1, assets->wallID_3, assets->holeID};
+                        assetManager_setAssetsPack(renderer->am, currentAssetsID);
+                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_WOOD], "Wood");
+                        ui_drawSpritesInButtonGraphic(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_WOOD_FAKE], spritess, ARRAY_SIZE(spritess));
+                        break;
+                    default:
+                        break;      
+                }
+                settings->option_wasRendered = true;
             }
             break;
         default:

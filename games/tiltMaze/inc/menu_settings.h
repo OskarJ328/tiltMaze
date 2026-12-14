@@ -19,7 +19,9 @@ typedef enum
     MENU_SETTINGS_MAP_EASY,
     MENU_SETTINGS_MAP_NORMAL,
     MENU_SETTINGS_STYLE_ICE,
-    MENU_SETTINGS_STYLE_WOOD
+    MENU_SETTINGS_STYLE_ICE_FAKE,
+    MENU_SETTINGS_STYLE_WOOD,
+    MENU_SETTINGS_STYLE_WOOD_FAKE
 
 }menu_settingsOption_t;
 
@@ -35,8 +37,12 @@ typedef struct
 {
     input_t *input;
     assetManager_t *am;
-    ButtonGraphic buttonGraphics[6];
-    menu_settingsOption_t option;
+    ButtonGraphic buttonGraphics[8];
+    
+    menu_settingsOption_t main_option;
+    menu_settingsOption_t map_option;
+    menu_settingsOption_t style_option;
+
     menu_settingsWindow_t window;
 
     bool window_wasRendered;
