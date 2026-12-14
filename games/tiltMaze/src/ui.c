@@ -1,5 +1,6 @@
 #include "assetManager.h"
 #include "basicTypes.h"
+#include "renderer.h"
 #include "sprite.h"
 #include <stdint.h>
 #include <stdlib.h>
@@ -141,6 +142,42 @@ void ui_pointAtButton(renderer_t *renderer, ButtonGraphic *buttonGraphic){
 
 void ui_unpointAtButton(renderer_t *renderer, ButtonGraphic *buttonGraphic){
     ui_drawTextInRectangle(renderer, buttonGraphic->rectangle, buttonGraphic->fontID, buttonGraphic->defaultColor, buttonGraphic->text);
+}
+
+void ui_drawSpritesInButtonGraphic(renderer_t *renderer, ButtonGraphic *buttonGraphic, SpriteID *sprites, uint8_t spritesNumber){
+    uint8_t spaceBetweenSprites = 5;
+
+    const sprite_t *buttonSprite = assetManager_getSprite(renderer->am, buttonGraphic->textFrameID);
+    if(buttonSprite == NULL){
+        return;
+    }
+    
+    uint16_t spritesWidth = 0;
+    for(uint8_t spriteIdx = 0; spriteIdx < spritesNumber; spriteIdx++){
+        const sprite_t *sprite = assetManager_getSprite(renderer->am, sprites[spriteIdx]);
+        if(sprite == NULL){
+            return;
+        }
+        spritesWidth += sprite->size.width;
+    }
+    uint16_t fullLength = spritesWidth + spaceBetweenSprites * (spritesNumber - 1);
+    if(fullLength > buttonSprite->size.width){
+        return;
+    }
+
+    ui_drawButton(renderer, buttonGraphic, " ");
+
+    vector2_t offset;
+    offset.x = buttonGraphic->rectangle.position.x + (buttonSprite->size.width - fullLength) / 2;
+    for(uint8_t spriteIdx = 0; spriteIdx < spritesNumber; spriteIdx++){
+        const sprite_t *sprite = assetManager_getSprite(renderer->am, sprites[spriteIdx]);
+        
+        offset.y = buttonGraphic->rectangle.position.y + (buttonSprite->size.height - sprite->size.height) / 2;
+        
+        renderer_drawSprite(renderer, sprites[spriteIdx], offset);
+        
+        offset.x += sprite->size.width + spaceBetweenSprites; 
+    }
 }
 
 void ui_drawScreenBackground(renderer_t *renderer, SpriteID *sprites, uint8_t spritesNumber, uint8_t *spritesThresholds, uint8_t thresholdsNumber){

@@ -31,6 +31,7 @@ void ui_createButtonGraphic(ButtonGraphic *buttonGraphic, FontID fontID, color_t
 void ui_drawButton(renderer_t *renderer, ButtonGraphic *buttonGraphic, const char *text);
 void ui_pointAtButton(renderer_t *renderer, ButtonGraphic *buttonGraphic);
 void ui_unpointAtButton(renderer_t* renderer, ButtonGraphic *buttonGraphic);
+void ui_drawSpritesInButtonGraphic(renderer_t *renderer, ButtonGraphic *buttonGraphic, SpriteID *sprites, uint8_t spritesNumber);
 void ui_drawOuterFrame(renderer_t *renderer, rectangle_t rectangle, SpriteID id);
 void ui_drawTextInRectangle(renderer_t *renderer, rectangle_t rectangle, FontID id, color_t color, const char *text);
 void ui_drawScreenBackground(renderer_t *renderer, SpriteID *sprites, uint8_t spritesNumber, uint8_t *spritesThresholds, uint8_t thresholdsNumber);
