@@ -33,3 +33,4 @@ const font_t *assetManager_getFont(assetManager_t *am, FontID id);
 map_t *assetManager_getMap(assetManager_t *am, MapID id);
 void assetManager_setAssetsPack(assetManager_t *am, AssetsID id);
 const assetsPack_t *assetManager_getAssetsPack(assetManager_t *am);
+AssetsID assetManager_getCurrentAssetsID(assetManager_t *am);

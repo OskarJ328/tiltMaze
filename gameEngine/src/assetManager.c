@@ -77,3 +77,7 @@ void assetManager_setAssetsPack(assetManager_t *am, AssetsID id){
 const assetsPack_t *assetManager_getAssetsPack(assetManager_t *am){
     return &am->assetsPacks[am->currentAssetsPack];
 }
+
+AssetsID assetManager_getCurrentAssetsID(assetManager_t *am){
+    return am->currentAssetsPack;
+}
