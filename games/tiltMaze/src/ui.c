@@ -1,6 +1,5 @@
 #include "assetManager.h"
 #include "basicTypes.h"
-#include "renderer.h"
 #include "sprite.h"
 #include <stdint.h>
 #include <stdlib.h>

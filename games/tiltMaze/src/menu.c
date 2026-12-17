@@ -121,10 +121,15 @@ menuAction_t menu_update(menu_t *menu){
         }
         break;
     case MENU_WINDOW_SETTINGS:
-        if(menu_settingsUpdate(&menu->settings) == MENU_SETTINGS_ACTION_BACK){
+    menu_settingsAction_t menu_settingsAction = menu_settingsUpdate(&menu->settings);
+        if(menu_settingsAction == MENU_SETTINGS_ACTION_BACK){
             menu->window_wasRendered = false;
             menu->option_wasRendered = false;
             menu->window = MENU_WINDOW_MAIN;
+        }
+        else if(menu_settingsAction == MENU_SETTINGS_ACTION_NEW_ASSETS)
+        {
+            menu->buttonGraphics_wereCreated = false;
         }
         break;
     case MENU_WINDOW_INFO:

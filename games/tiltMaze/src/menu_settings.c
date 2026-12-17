@@ -1,6 +1,8 @@
 #include "menu_settings.h"
 #include "assetManager.h"
+#include "button.h"
 #include "joystick.h"
+#include "renderer.h"
 #include "ui.h"
 #include "utils.h"
 
@@ -200,6 +202,16 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
             switch(settings->style_option)
             {
                 case MENU_SETTINGS_STYLE_ICE:
+                    if(button_wasPressed(button_confirm))
+                    {
+                        settings->window_wasRendered = false;
+                        settings->option_wasRendered = false;
+                        settings->buttonGraphics_wereCreated = false;
+
+                        assetManager_setAssetsPack(settings->am, ASSETS_ICE);
+
+                        return MENU_SETTINGS_ACTION_NEW_ASSETS;
+                    }
                     if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
                     {
                         settings->style_option = MENU_SETTINGS_STYLE_WOOD;
@@ -212,6 +224,16 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                     }
                     break;
                 case MENU_SETTINGS_STYLE_WOOD:
+                    if(button_wasPressed(button_confirm))
+                    {
+                        settings->window_wasRendered = false;
+                        settings->option_wasRendered = false;
+                        settings->buttonGraphics_wereCreated = false;
+                        
+                        assetManager_setAssetsPack(settings->am, ASSETS_WOOD);
+
+                        return MENU_SETTINGS_ACTION_NEW_ASSETS;
+                    }
                     if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
                     {
                         settings->style_option = MENU_SETTINGS_STYLE_ICE;
@@ -309,6 +331,7 @@ void menu_settingsRender(menu_settings_t *settings, renderer_t *renderer)
                         const assetsPack_t *assets = assetManager_getAssetsPack(renderer->am);
                         SpriteID sprites[5] = {assets->floorID_1, assets->floorID_3, assets->wallID_1, assets->wallID_3, assets->holeID};
                         assetManager_setAssetsPack(renderer->am, currentAssetsID);
+                        
                         ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_ICE], "Ice");
                         ui_drawSpritesInButtonGraphic(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_ICE_FAKE], sprites, ARRAY_SIZE(sprites));
                         break;
@@ -318,6 +341,7 @@ void menu_settingsRender(menu_settings_t *settings, renderer_t *renderer)
                         assets = assetManager_getAssetsPack(renderer->am);
                         SpriteID spritess[5] = {assets->floorID_1, assets->floorID_3, assets->wallID_1, assets->wallID_3, assets->holeID};
                         assetManager_setAssetsPack(renderer->am, currentAssetsID);
+                        
                         ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_WOOD], "Wood");
                         ui_drawSpritesInButtonGraphic(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_WOOD_FAKE], spritess, ARRAY_SIZE(spritess));
                         break;
