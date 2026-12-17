@@ -22,7 +22,7 @@ void renderer_drawPixel(renderer_t *renderer, vector2_t position, color_t color)
 void renderer_drawRectangle(renderer_t *renderer, rectangle_t rectangle, color_t color);
 void renderer_drawSprite(renderer_t *renderer, SpriteID id, vector2_t position);
 void renderer_drawTile(renderer_t *renderer, TileID id, vector2_t position);
-void renderer_drawMap(renderer_t *renderer, MapID id);
+void renderer_drawMap(renderer_t *renderer, map_t *map);
 void renderer_drawMovingObject(renderer_t *renderer, SpriteID spriteId, MapID mapId, vector2_t position);
 void renderer_drawSpriteWithAlphaMask(renderer_t *renderer, SpriteID id, vector2_t position);
 

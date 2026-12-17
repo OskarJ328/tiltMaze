@@ -1,11 +1,9 @@
 #include "gameOver.h"
 #include "ui.h"
 
-void gameOver_init(gameOver_t *gameOver, input_t *input, assetManager_t *assets, MapID mapID){
+void gameOver_init(gameOver_t *gameOver, input_t *input, assetManager_t *am){
     gameOver->input = input;
-    gameOver->assets = assets;
-    map_t *map = assetManager_getMap(assets, mapID);
-    gameOver->map = map;
+    gameOver->am = am;
     gameOver->wasRendered = false;
 }
 

@@ -1,4 +1,5 @@
 #include "assetManager.h"
+#include "map.h"
 #include "stddef.h"
 #include "tile.h"
 #include "utils.h"
@@ -30,6 +31,7 @@ void assetManager_init(assetManager_t *am)
 
     am->maps            = maps;
     am->mapCount        = ARRAY_SIZE(maps);
+    am->currentMap      = MAP_FANTASY_2;
 
     am->assetsPacks       = assetsPacks;
     am->assetsPacksCount  = ARRAY_SIZE(assetsPacks);
@@ -58,11 +60,15 @@ const font_t *assetManager_getFont(assetManager_t *am, FontID id){
     return &am->fonts[id];
 }
 
-map_t *assetManager_getMap(assetManager_t *am, MapID id){
+map_t *assetManager_getCurrentMap(assetManager_t *am){
+    return &am->maps[am->currentMap];
+}
+
+void assetManager_setMap(assetManager_t *am, MapID id){
     if(id >= am->mapCount){
-        return NULL;
+        return;
     }
-    return &am->maps[id];
+    am->currentMap = id;
 }
 
 void assetManager_setAssetsPack(assetManager_t *am, AssetsID id){

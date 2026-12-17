@@ -6,9 +6,7 @@
 
 typedef struct{
     input_t *input;
-    assetManager_t *assets;
-    
-    map_t *map;
+    assetManager_t *am;
 
     bool wasRendered;
 }gameOver_t;
@@ -18,6 +16,6 @@ typedef enum{
     GAME_OVER_ACTION_RESUME
 }gameOverAction_t; 
 
-void gameOver_init(gameOver_t *gameOver, input_t *input, assetManager_t *assets, MapID mapID);
+void gameOver_init(gameOver_t *gameOver, input_t *input, assetManager_t *am);
 gameOverAction_t gameOver_update(gameOver_t *gameOver);
 void gameOver_render(gameOver_t *gameOver, renderer_t *renderer);

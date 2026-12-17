@@ -13,8 +13,8 @@ void game_init(game_t *game, input_t *input){
     renderer_init(&game->renderer, &game->am, ILI9341_WHITE);
     
     menu_init(&game->menu, input, &game->am);
-    gameplay_init(&game->gameplay, input, &game->am, game->mapID);
-    gameOver_init(&game->gameOver, input, &game->am, game->mapID);
+    gameplay_init(&game->gameplay, input, &game->am);
+    gameOver_init(&game->gameOver, input, &game->am);
     //renderer_drawMap(renderer, MAP_FANTASY);
 }
 

@@ -19,7 +19,7 @@ static const TileID fantasyMap10x10_buffer[] =
     TILE_WALL_3,TILE_WALL_1,  TILE_FLOOR_2,TILE_FLOOR_3,TILE_FLOOR_1,  TILE_FLOOR_2,TILE_FLOOR_3,TILE_WALL_2,TILE_FLOOR_2,TILE_WALL_1,
     TILE_WALL_2,TILE_WALL_3,TILE_WALL_1,  TILE_WALL_2,TILE_WALL_3,TILE_WALL_1,  TILE_WALL_2,TILE_WALL_3,TILE_WALL_1,  TILE_WALL_2
 };
-static const map_t fantasyMap10x10 = {.size_tiles.width = 10, .size_tiles.height = 10, .tileSize_pixels.width = 16, .tileSize_pixels.height = 16, .tileIds = fantasyMap10x10_buffer, .startingTile.x = 2, .startingTile.y = 2, .id = MAP_FANTASY};
+static const map_t fantasyMap10x10 = {.size_tiles.width = 10, .size_tiles.height = 10, .tileSize_pixels.width = 16, .tileSize_pixels.height = 16, .tileIds = fantasyMap10x10_buffer, .startingTile.x = 2, .startingTile.y = 2, .id = MAP_FANTASY_1};
 
 static const TileID fantasyMap_2_10x10_buffer[] =
 {
@@ -36,7 +36,8 @@ TILE_WALL_1,TILE_WALL_2,TILE_WALL_1,TILE_WALL_2,TILE_WALL_3,TILE_WALL_1,TILE_WAL
 };
 static const map_t fantasyMap_2_10x10 = {.size_tiles.width = 10, .size_tiles.height = 10, .tileSize_pixels.width = 16, .tileSize_pixels.height = 16, .tileIds = fantasyMap_2_10x10_buffer, .startingTile.x = 1, .startingTile.y = 1, .id = MAP_FANTASY_2};
 
-map_t maps[2] = {
-    //[MAP_FANTASY] = fantasyMap10x10,
+map_t maps[2] = 
+{
+    [MAP_FANTASY_1] = fantasyMap10x10,
     [MAP_FANTASY_2] = fantasyMap_2_10x10
 };

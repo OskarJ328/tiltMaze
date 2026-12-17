@@ -71,8 +71,7 @@ void renderer_clear(renderer_t *renderer, color_t color){
     ILI9341_fillScreen(&renderer->ili9341, color);
 }
 
-void renderer_drawMap(renderer_t *renderer, MapID id){
-    map_t *map = assetManager_getMap(renderer->am, id);
+void renderer_drawMap(renderer_t *renderer, map_t *map){
     if(map == NULL){
         return;
     }
@@ -144,93 +143,4 @@ void renderer_drawText_spriteBackground(renderer_t *renderer, FontID fontID, con
         .Height = sprite->size.height
     };
     ILI9341_writeString_2(&renderer->ili9341, position.x, position.y, font, text, strlen(text), color, &image);
-}
-
-/*
-1.  licze wpsolrzedne lewego gornego rogu
-2.  wyznaczam zakres kafelkow jaki obejmuje object
-3.  skopiowanie kafelkow do bufora
-4.  nalozenie object na kafelki
-5.  stworzenie spritea i narysowanie go
-*/
-// position - pozycja srodka obiektu w pixelach wedlug ukladu wspolrzednych mapy
-
-void renderer_drawMovingObject(renderer_t *renderer, SpriteID spriteId, MapID mapId, vector2_t position){
-    const sprite_t *object_sprite = assetManager_getSprite(renderer->am, spriteId);
-    map_t *map = assetManager_getMap(renderer->am, mapId);
-    if(object_sprite == NULL || map == NULL){
-        return;
-    }
-    map_CountOffset(map, renderer->ili9341.width, renderer->ili9341.height);
-    
-    vector2_t object_TopLeft_pxl;
-    object_TopLeft_pxl.x = position.x - object_sprite->size.width / 2;
-    object_TopLeft_pxl.y = position.y - object_sprite->size.height / 2;
-
-    vector2_t leftTopTileIdx;
-    leftTopTileIdx.x = object_TopLeft_pxl.x / map->tileSize_pixels.width;
-    leftTopTileIdx.y = object_TopLeft_pxl.y / map->tileSize_pixels.height;
-    
-    vector2_t rightBottomTileIdx;
-    rightBottomTileIdx.x = (object_TopLeft_pxl.x + object_sprite->size.width - 1) / map->tileSize_pixels.width;
-    rightBottomTileIdx.y = (object_TopLeft_pxl.y + object_sprite->size.height - 1) / map->tileSize_pixels.height;
-
-    vector2_t returnSpriteOffest_pxl;
-    returnSpriteOffest_pxl.x = leftTopTileIdx.x * map->tileSize_pixels.width; 
-    returnSpriteOffest_pxl.y = leftTopTileIdx.y * map->tileSize_pixels.height;
-
-    vector2_t objectInReturnSprite;
-    objectInReturnSprite.x = object_TopLeft_pxl.x - returnSpriteOffest_pxl.x;
-    objectInReturnSprite.y = object_TopLeft_pxl.y - returnSpriteOffest_pxl.y;
-
-    Size returnSpriteSize_tiles;
-    returnSpriteSize_tiles.width = rightBottomTileIdx.x - leftTopTileIdx.x + 1;
-    returnSpriteSize_tiles.height = rightBottomTileIdx.y - leftTopTileIdx.y + 1;
-    
-    Size returnSpriteSize_pxl;
-    returnSpriteSize_pxl.width  = returnSpriteSize_tiles.width * map->tileSize_pixels.width;
-    returnSpriteSize_pxl.height = returnSpriteSize_tiles.height * map->tileSize_pixels.height;
-    
-    uint16_t returnSpriteData[MAX_TILE_SIZE_PXL * MAX_TILE_SIZE_PXL * MAX_TILES];
-
-    for(uint16_t y = leftTopTileIdx.y; y <= rightBottomTileIdx.y; y++){
-        for(uint16_t x = leftTopTileIdx.x; x <= rightBottomTileIdx.x; x++){
-            TileID id = map->tileIds[y * map->size_tiles.width + x];
-            const tile_t *tile = assetManager_getTile(renderer->am, id);
-            const sprite_t *sprite = assetManager_getSprite(renderer->am, tile->spriteId);
-
-            vector2_t tileInReturnSprite;
-            tileInReturnSprite.x = (x - leftTopTileIdx.x) * map->tileSize_pixels.width;
-            tileInReturnSprite.y = (y - leftTopTileIdx.y) * map->tileSize_pixels.height;
-
-            for(uint16_t py = 0; py < map->tileSize_pixels.height; py++){
-                for(uint16_t px = 0; px < map->tileSize_pixels.width; px++){
-                    uint16_t bufferX = tileInReturnSprite.x + px;
-                    uint16_t bufferY = tileInReturnSprite.y + py;
-
-                    uint32_t bufferIdx = bufferY * returnSpriteSize_pxl.width + bufferX;
-                    uint32_t spriteIdx = py * sprite->size.width + px;
-
-                    returnSpriteData[bufferIdx] = sprite->data[spriteIdx];
-                }
-            }
-
-        }
-    }
-
-    for(uint16_t y = 0; y < object_sprite->size.height; y++){
-        for(uint16_t x = 0; x < object_sprite->size.width; x++){
-            if(object_sprite->mask[y] & (1 << (31 - x))){
-                uint16_t bufferX = objectInReturnSprite.x + x;
-                uint16_t bufferY = objectInReturnSprite.y + y;
-
-                uint16_t returnSpriteIdx = bufferY * returnSpriteSize_pxl.width + bufferX;
-                uint16_t objectSpriteIdx = y * object_sprite->size.width + x;
-
-                returnSpriteData[returnSpriteIdx] = object_sprite->data[objectSpriteIdx];
-            }
-        }
-    }
-    image_t returnSpriteImage = {returnSpriteData, returnSpriteSize_pxl.width, returnSpriteSize_pxl.height};
-    ILI9341_drawImage(&renderer->ili9341, map->offset.x + returnSpriteOffest_pxl.x, map->offset.y + returnSpriteOffest_pxl.y, &returnSpriteImage);
 }

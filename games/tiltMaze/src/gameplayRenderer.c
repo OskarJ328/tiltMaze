@@ -1,4 +1,5 @@
 #include "gameplayRenderer.h"
+#include "assetManager.h"
 #include "utils.h"
 #include <math.h>
 #include <stdlib.h>
@@ -258,8 +259,8 @@ void ball_renderDynamic3D(uint16_t *buffer, Size bufferSize,
 }
 
 
-void gameplayRenderer_drawBall(renderer_t *renderer, MapID mapID, SpriteID ballSpriteID, floatVector2_t ballPosition, float roll_rad, float pitch_rad){
-    map_t *map = assetManager_getMap(renderer->am, mapID);
+void gameplayRenderer_drawBall(renderer_t *renderer, SpriteID ballSpriteID, floatVector2_t ballPosition, float roll_rad, float pitch_rad){
+    map_t *map = assetManager_getCurrentMap(renderer->am);
     if(map == NULL){
         return;
     }

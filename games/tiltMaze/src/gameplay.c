@@ -5,6 +5,7 @@
 
 */
 
+#include "map.h"
 #define MAX_VELOCITY 20.0f
 
 #define GRAVITATIONAL_ACCELERATION 9.81f
@@ -199,13 +200,13 @@ static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTi
     return GAMEPLAY_ACTION_NONE;  
 }
 
-void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am, MapID mapId){
+void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am){
     gameplay->am = am;
     gameplay->input = input;
 
-    assetsPack_t *assetsPack = assetManager_getAssetsPack(am);
+    const assetsPack_t *assetsPack = assetManager_getAssetsPack(am);
 
-    map_t *map = assetManager_getMap(am, mapId);
+    map_t *map = assetManager_getCurrentMap(am);
     gameplay->map = map;
     
     const sprite_t *sprite = assetManager_getSprite(am, assetsPack->ballID);
@@ -249,13 +250,13 @@ void gameplay_render(gameplay_t *gameplay, renderer_t *renderer){
         SpriteID sprites[3] = {assets->floorID_1, assets->floorID_2, assets->floorID_3};
         uint8_t thresholds[3] = {33, 66, 100};
         ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
-        renderer_drawMap(renderer, gameplay->map->id);
+        renderer_drawMap(renderer, gameplay->map);
         
     }
     else{
         imu_t *imu = input_getImu(gameplay->input);
         orientation_t orient = imu_getOrientation_rad(imu);
         //renderer_drawMovingObject(renderer, gameplay->ball.id, gameplay->map->id, gameplay->ball.position);
-        gameplayRenderer_drawBall(renderer, gameplay->map->id, gameplay->ball.id, gameplay->ball.floatPosition, -orient.pitch,- orient.roll);
+        gameplayRenderer_drawBall(renderer, gameplay->ball.id, gameplay->ball.floatPosition, -orient.pitch,- orient.roll);
     }
 }
