@@ -6,6 +6,7 @@
 */
 
 #include "map.h"
+#include <stdbool.h>
 #define MAX_VELOCITY 20.0f
 
 #define GRAVITATIONAL_ACCELERATION 9.81f
@@ -200,16 +201,13 @@ static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTi
     return GAMEPLAY_ACTION_NONE;  
 }
 
-void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am){
-    gameplay->am = am;
-    gameplay->input = input;
-
-    const assetsPack_t *assetsPack = assetManager_getAssetsPack(am);
-
-    map_t *map = assetManager_getCurrentMap(am);
+static void gameplay_setup(gameplay_t *gameplay){
+    map_t *map = assetManager_getCurrentMap(gameplay->am);
     gameplay->map = map;
     
-    const sprite_t *sprite = assetManager_getSprite(am, assetsPack->ballID);
+    const assetsPack_t *assetsPack = assetManager_getAssetsPack(gameplay->am);
+
+    const sprite_t *sprite = assetManager_getSprite(gameplay->am, assetsPack->ballID);
     gameplay->ball.radius = (uint8_t)(sprite->size.width / 2);
     gameplay->ball.restitution = 0.5f;
 
@@ -219,44 +217,56 @@ void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am){
     gameplay->ball.movementBounds.size.height = map->size_tiles.height * (map->tileSize_pixels.height -1);
 
     gameplay->ball.id = assetsPack->ballID;
+}
 
-    gameplay->wasLaunched = false;
+void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am){
+    gameplay->am = am;
+    gameplay->input = input;
+    gameplay->wasLaunched_render = false;
+    gameplay->wasLaunched_update = false;
 
+    gameplay_setup(gameplay);
     gameplay_setBallAtStartingPosition(&gameplay->ball, gameplay->map);
 }
 
+
+
 void gameplay_start(gameplay_t *gameplay){
+    gameplay_setup(gameplay);
     gameplay_setBallAtStartingPosition(&gameplay->ball, gameplay->map);
 }
 
 gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms){
-    if(!gameplay->wasLaunched){
+    if(!gameplay->wasLaunched_update){
         gameplay_start(gameplay);
-        gameplay->wasLaunched = true;
+        gameplay->wasLaunched_update = true;
         return GAMEPLAY_ACTION_NONE;
     }
     
     gameplayAction_t action = gameplay_moveBall(gameplay, deltaTime_ms);
     if(action == GAMEPLAY_ACTION_GAME_OVER){
-        gameplay->wasLaunched = false;
+        gameplay->wasLaunched_render = false;
+        gameplay->wasLaunched_update = false;
     }
     return action;
 }
 
 void gameplay_render(gameplay_t *gameplay, renderer_t *renderer){
-    if(!gameplay->wasLaunched){
-        renderer_clear(renderer, ILI9341_WHITE);
-        const assetsPack_t *assets = assetManager_getAssetsPack(renderer->am); 
-        SpriteID sprites[3] = {assets->floorID_1, assets->floorID_2, assets->floorID_3};
-        uint8_t thresholds[3] = {33, 66, 100};
-        ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
-        renderer_drawMap(renderer, gameplay->map);
-        
-    }
-    else{
-        imu_t *imu = input_getImu(gameplay->input);
-        orientation_t orient = imu_getOrientation_rad(imu);
-        //renderer_drawMovingObject(renderer, gameplay->ball.id, gameplay->map->id, gameplay->ball.position);
-        gameplayRenderer_drawBall(renderer, gameplay->ball.id, gameplay->ball.floatPosition, -orient.pitch,- orient.roll);
+    if(gameplay->wasLaunched_update){
+        if(!gameplay->wasLaunched_render){
+            renderer_clear(renderer, ILI9341_WHITE);
+            const assetsPack_t *assets = assetManager_getAssetsPack(renderer->am); 
+            SpriteID sprites[3] = {assets->floorID_1, assets->floorID_2, assets->floorID_3};
+            uint8_t thresholds[3] = {33, 66, 100};
+            ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
+            renderer_drawMap(renderer, gameplay->map);
+            gameplay->wasLaunched_render = true;
+        }
+        else{
+            imu_t *imu = input_getImu(gameplay->input);
+            orientation_t orient = imu_getOrientation_rad(imu);
+            //renderer_drawMovingObject(renderer, gameplay->ball.id, gameplay->map->id, gameplay->ball.position);
+            gameplayRenderer_drawBall(renderer, gameplay->ball.id, gameplay->ball.floatPosition, -orient.pitch,- orient.roll);
+        }
     }
 }

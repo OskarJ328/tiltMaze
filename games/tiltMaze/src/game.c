@@ -6,7 +6,6 @@
 
 void game_init(game_t *game, input_t *input){
     game->input = input;
-    game->mapID = MAP_FANTASY_2;
     game->state = GAME_STATE_MENU;
 
     assetManager_init(&game->am);

@@ -1,7 +1,9 @@
 #include "menu_settings.h"
 #include "assetManager.h"
+#include "basicTypes.h"
 #include "button.h"
 #include "joystick.h"
+#include "map.h"
 #include "renderer.h"
 #include "ui.h"
 #include "utils.h"
@@ -43,8 +45,11 @@ static void createButtonGraphics(assetManager_t *am, Size screenSize, ButtonGrap
     /*
     MAP
     */
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_MAP_EASY], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_MAP_NORMAL], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
+    vector2_t mapOption_pos;
+    mapOption_pos.x = changeMap_pos.x;
+    mapOption_pos.y = 0;
+    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_MAP_EASY], fontID, defaultColor, pointedColor, textFrameID, mapOption_pos);
+    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_MAP_NORMAL], fontID, defaultColor, pointedColor, textFrameID, mapOption_pos);
 
     /*
     STYLE
@@ -160,30 +165,39 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                 settings->window_wasRendered = false;
                 settings->option_wasRendered = false;
                 settings->window = MENU_SETTINGS_WINDOW_MAIN;
+                break;
             }
             switch(settings->map_option)
             {
                 case MENU_SETTINGS_MAP_EASY:
+                    
+
                     if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
                     {
                         settings->map_option = MENU_SETTINGS_MAP_NORMAL;
+                        assetManager_setMap(settings->am, MAP_FANTASY_2);
                         settings->option_wasRendered = false;
                     }
                     if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
                     {
                         settings->map_option = MENU_SETTINGS_MAP_NORMAL;
+                        assetManager_setMap(settings->am, MAP_FANTASY_2);
                         settings-> option_wasRendered = false;
                     }
                     break;
                 case MENU_SETTINGS_MAP_NORMAL:
+                    assetManager_setMap(settings->am, MAP_FANTASY_2);
+
                     if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
                     {
                         settings->map_option = MENU_SETTINGS_MAP_EASY;
+                        assetManager_setMap(settings->am, MAP_FANTASY_1);
                         settings->option_wasRendered = false;
                     }
                     if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
                     {
                         settings->map_option = MENU_SETTINGS_MAP_EASY;
+                        assetManager_setMap(settings->am, MAP_FANTASY_1);
                         settings-> option_wasRendered = false;
                     } 
                     break;
@@ -198,6 +212,7 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                 settings->window_wasRendered = false;
                 settings->option_wasRendered = false;
                 settings->window = MENU_SETTINGS_WINDOW_MAIN;
+                break;
             }
             switch(settings->style_option)
             {
@@ -229,7 +244,7 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                         settings->window_wasRendered = false;
                         settings->option_wasRendered = false;
                         settings->buttonGraphics_wereCreated = false;
-                        
+
                         assetManager_setAssetsPack(settings->am, ASSETS_WOOD);
 
                         return MENU_SETTINGS_ACTION_NEW_ASSETS;
@@ -301,13 +316,18 @@ void menu_settingsRender(menu_settings_t *settings, renderer_t *renderer)
             }
             if(!settings->option_wasRendered)
             {
+                map_t *map = assetManager_getCurrentMap(renderer->am); 
                 switch(settings->map_option)
                 {
                     case MENU_SETTINGS_MAP_EASY:
-                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAP_EASY],   "Easy");       
+                        map_renderWindow(settings, renderer);
+                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAP_EASY],   "Easy");
+                        renderer_drawMap(renderer, map);    
                         break;
                     case MENU_SETTINGS_MAP_NORMAL:
+                        map_renderWindow(settings, renderer);
                         ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAP_NORMAL], "Normal");
+                        renderer_drawMap(renderer, map);   
                         break;
                     default:
                         break;

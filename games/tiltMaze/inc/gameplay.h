@@ -35,7 +35,8 @@ typedef struct{
     input_t *input;
     assetManager_t *am;
 
-    bool wasLaunched;
+    bool wasLaunched_update;
+    bool wasLaunched_render;
 }gameplay_t;
 
 
