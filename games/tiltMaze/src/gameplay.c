@@ -10,6 +10,12 @@
 #define GRAVITATIONAL_ACCELERATION 9.81f
 #define PIXELS_PER_METER           45.0f
 
+// Parametry tarcia (przykładowo: drewniana plansza i stalowa kulka)
+#define SPHERE_INERTIA_FACTOR      (5.0f / 7.0f) // Bezwładność obrotowa pełnej kuli (~0.714)
+#define MU_STATIC                  0.06f         // Tarcie statyczne (~3.4 deg progu ruszenia)
+#define MU_ROLLING                 0.025f        // Tarcie toczne (mniejsze niż statyczne!)
+#define VISCOUS_DAMPING            0.85f         // Opór proporcjonalny do prędkości
+#define STOP_SPEED_THRESHOLD       0.5f          // Próg prędkości [px/s], poniżej którego kulka staje
 
 #include "gameplay.h"
 #include "ui.h"
@@ -17,6 +23,9 @@
 #include "debug.h"
 #include "math.h"
 
+static inline float vec2f_length(floatVector2_t v){
+    return sqrtf(v.x * v.x + v.y * v.y);
+}
 
 static TileID gameplay_getTileAtPixel(map_t *map, floatVector2_t pixel){
 
@@ -170,6 +179,67 @@ static void gameplay_countNewBallPosition(gameplay_t *gameplay, uint32_t deltaTi
     gameplay_setBallPosition(&gameplay->ball, newBallPosition);
 }
 
+static void gameplay_updateBallPhysics(gameplay_t *gameplay, floatVector2_t gravAcc, float normalAcc, uint32_t deltaTime_ms){
+    float dt_s = fminf(deltaTime_ms / 1000.0f, 0.05f);
+    floatVector2_t vel = gameplay->ball.velocity;
+    float speed = vec2f_length(vel);
+    float gravAccLen = vec2f_length(gravAcc);
+
+    // 1. KULKA W SPOCZYNKU — sprawdzamy tarcie statyczne
+    if (speed < STOP_SPEED_THRESHOLD) {
+        float maxStaticDecel = MU_STATIC * normalAcc;
+
+        if (gravAccLen <= maxStaticDecel) {
+            // Tarcie statyczne utrzymuje kulkę w miejscu mimo lekkiego przechyłu / szumu IMU
+            gameplay->ball.acceleration = (floatVector2_t){0.0f, 0.0f};
+            gameplay_setBallVelocity(&gameplay->ball, (floatVector2_t){0.0f, 0.0f});
+            return;
+        }
+
+        // Przekroczono próg tarcia statycznego — kulka rusza, a opór przechodzi w tarcie toczne
+        float netScale = fmaxf(0.0f, gravAccLen - MU_ROLLING * normalAcc) / gravAccLen;
+        gameplay->ball.acceleration.x = gravAcc.x * netScale;
+        gameplay->ball.acceleration.y = gravAcc.y * netScale;
+
+        vel.x = gameplay->ball.acceleration.x * dt_s;
+        vel.y = gameplay->ball.acceleration.y * dt_s;
+    }
+    // 2. KULKA W RUCHU — przyspieszenie grawitacyjne + opór wiskotyczny + tarcie toczne
+    else {
+        gameplay->ball.acceleration = gravAcc;
+
+        vel.x += gravAcc.x * dt_s;
+        vel.y += gravAcc.y * dt_s;
+
+        // Tłumienie proporcjonalne do prędkości
+        float viscousFactor = fmaxf(0.0f, 1.0f - VISCOUS_DAMPING * dt_s);
+        vel.x *= viscousFactor;
+        vel.y *= viscousFactor;
+
+        // Tarcie toczne Coulomba działające przeciwnie do wektora prędkości
+        float newSpeed = vec2f_length(vel);
+        float rollingDecelDeltaV = MU_ROLLING * normalAcc * dt_s;
+
+        // Zabezpieczenie przed tzw. zero-crossing (drganiem wokół zera przy zatrzymaniu)
+        if (newSpeed <= rollingDecelDeltaV) {
+            vel.x = 0.0f;
+            vel.y = 0.0f;
+        } else {
+            float scale = (newSpeed - rollingDecelDeltaV) / newSpeed;
+            vel.x *= scale;
+            vel.y *= scale;
+        }
+    }
+
+    gameplay_setBallVelocity(&gameplay->ball, vel);
+
+    floatVector2_t newPos = {
+        .x = gameplay->ball.floatPosition.x + gameplay->ball.velocity.x * dt_s,
+        .y = gameplay->ball.floatPosition.y + gameplay->ball.velocity.y * dt_s
+    };
+    gameplay_setBallPosition(&gameplay->ball, newPos);
+}
+
 void gameplay_setBallAtStartingPosition(ball_t *ball, map_t *map){
     vector2_t ball_startingPosition = gameplay_getTileCenterPixel(map->startingTile, map->tileSize_pixels);
     ball->position.x = ball_startingPosition.x;
@@ -187,18 +257,26 @@ static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTi
     imu_t *imu = input_getImu(gameplay->input);
     orientation_t orient = imu_getOrientation_rad(imu);
 
-    gameplay->ball.acceleration.x = -GRAVITATIONAL_ACCELERATION * PIXELS_PER_METER * sinf(orient.pitch);
-    gameplay->ball.acceleration.y = -GRAVITATIONAL_ACCELERATION * PIXELS_PER_METER * sinf(orient.roll);
+    float baseAcc = GRAVITATIONAL_ACCELERATION * PIXELS_PER_METER;
 
-    gameplay_countNewBallPosition(gameplay, deltaTime_ms);
+    // Składowa styczna do planszy (uwzględniająca moment bezwładności toczącej się kuli)
+    floatVector2_t gravAcc = {
+        .x = -baseAcc * SPHERE_INERTIA_FACTOR * sinf(orient.pitch),
+        .y = -baseAcc * SPHERE_INERTIA_FACTOR * sinf(orient.roll)
+    };
 
+    // Składowa prostopadła do planszy (siła nacisku); fmaxf chroni przed ujemnym tarciem przy odwróceniu konsoli
+    float cosTilt = fmaxf(0.0f, cosf(orient.pitch) * cosf(orient.roll));
+    float normalAcc = baseAcc * cosTilt;
+
+    gameplay_updateBallPhysics(gameplay, gravAcc, normalAcc, deltaTime_ms);
     gameplay_resolveBallCollision(gameplay);
-    
-    if(gameplay_isBallInHole(gameplay)){
+
+    if (gameplay_isBallInHole(gameplay)) {
         return GAMEPLAY_ACTION_GAME_OVER;
     }
 
-    return GAMEPLAY_ACTION_NONE;  
+    return GAMEPLAY_ACTION_NONE;
 }
 
 static void gameplay_setup(gameplay_t *gameplay){
