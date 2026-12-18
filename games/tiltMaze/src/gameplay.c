@@ -5,8 +5,6 @@
 
 */
 
-#include "map.h"
-#include <stdbool.h>
 #define MAX_VELOCITY 20.0f
 
 #define GRAVITATIONAL_ACCELERATION 9.81f
@@ -18,15 +16,15 @@
 #include "math.h"
 
 
-static TileID gameplay_getTileAtPixel(map_t *map, vector2_t pixel){
+static TileID gameplay_getTileAtPixel(map_t *map, floatVector2_t pixel){
 
     if(pixel.x < 0 || pixel.y < 0){
         return TILE_NULL;
     }
 
     vector2_t TilePosition;
-    TilePosition.x = pixel.x / map->tileSize_pixels.width;
-    TilePosition.y = pixel.y / map->tileSize_pixels.height;
+    TilePosition.x = (int16_t)(pixel.x / (float)map->tileSize_pixels.width);
+    TilePosition.y = (int16_t)(pixel.y / (float)map->tileSize_pixels.height);
 
     if(TilePosition.x >= map->size_tiles.width || TilePosition.y >= map->size_tiles.height){
         return TILE_NULL;
@@ -67,12 +65,12 @@ static void gameplay_setBallPosition(ball_t *ball, floatVector2_t position){
 }
 
 static void gameplay_resolveBallCollision(gameplay_t *gameplay){
-    uint8_t radius = gameplay->ball.radius;
+    float radius = gameplay->ball.radius;
 
-    int32_t left    = gameplay->ball.position.x - radius;
-    int32_t right   = gameplay->ball.position.x + (radius * 2 - 1) / 2;
-    int32_t top     = gameplay->ball.position.y - radius;
-    int32_t bottom  = gameplay->ball.position.y + (radius * 2 - 1) / 2;
+    int32_t left    = (int32_t)floorf(gameplay->ball.floatPosition.x - radius);
+    int32_t right   = (int32_t)ceilf(gameplay->ball.floatPosition.x + radius);
+    int32_t top     = (int32_t)floorf(gameplay->ball.floatPosition.y - radius);
+    int32_t bottom  = (int32_t)ceilf(gameplay->ball.floatPosition.y + radius);
     
     Size tileSize = gameplay->map->tileSize_pixels;
 
@@ -102,17 +100,17 @@ static void gameplay_resolveBallCollision(gameplay_t *gameplay){
             vector2_t tilePosition = {x, y};
             rectangle_t wallRect = gameplay_getTileRect(tilePosition, tileSize);
 
-            vector2_t closestPoint;
+            floatVector2_t closestPoint;
 
-            closestPoint.x = clamp(gameplay->ball.position.x, wallRect.position.x, wallRect.position.x + wallRect.size.width - 1);
-            closestPoint.y = clamp(gameplay->ball.position.y, wallRect.position.y, wallRect.position.y + wallRect.size.height - 1);
+            closestPoint.x = clampf(gameplay->ball.floatPosition.x, (float)wallRect.position.x, (float)(wallRect.position.x + wallRect.size.width));
+            closestPoint.y = clampf(gameplay->ball.floatPosition.y, (float)wallRect.position.y, (float)(wallRect.position.y + wallRect.size.height));
 
-            vector2_t distanceVec;
-            distanceVec.x = gameplay->ball.position.x - closestPoint.x;
-            distanceVec.y = gameplay->ball.position.y - closestPoint.y;
+            floatVector2_t distanceVec;
+            distanceVec.x = gameplay->ball.floatPosition.x - closestPoint.x;
+            distanceVec.y = gameplay->ball.floatPosition.y - closestPoint.y;
             
-            uint32_t distanceSquared = distanceVec.x * distanceVec.x + distanceVec.y * distanceVec.y;
-            uint32_t radiusSquared = radius * radius;
+            float distanceSquared = distanceVec.x * distanceVec.x + distanceVec.y * distanceVec.y;
+            float radiusSquared = radius * radius;
 
             if(distanceSquared < radiusSquared){
                 float distance = sqrtf((float)distanceSquared);
@@ -125,8 +123,8 @@ static void gameplay_resolveBallCollision(gameplay_t *gameplay){
                     penetration = radius - distance;
                 }
                 else{
-                    normalVec.x = 0;
-                    normalVec.y = -1;
+                    normalVec.x = 0.0f;
+                    normalVec.y = -1.0f;
                     penetration = radius;
                 }
 
@@ -148,7 +146,7 @@ static void gameplay_resolveBallCollision(gameplay_t *gameplay){
 }
 
 static bool gameplay_isBallInHole(gameplay_t *gameplay){
-    TileID tileID = gameplay_getTileAtPixel(gameplay->map, gameplay->ball.position);
+    TileID tileID = gameplay_getTileAtPixel(gameplay->map, gameplay->ball.floatPosition);
     const tile_t *tile = assetManager_getTile(gameplay->am, tileID);
     if(tile->type == TILE_TYPE_HOLE){
         return true;
@@ -175,8 +173,8 @@ void gameplay_setBallAtStartingPosition(ball_t *ball, map_t *map){
     ball->position.x = ball_startingPosition.x;
     ball->position.y = ball_startingPosition.y;
 
-    ball->floatPosition.x = ball_startingPosition.x;
-    ball->floatPosition.y = ball_startingPosition.y;
+    ball->floatPosition.x = (float)ball_startingPosition.x;
+    ball->floatPosition.y = (float)ball_startingPosition.y;
     ball->velocity.x = 0.0f;
     ball->velocity.y = 0.0f;
     ball->acceleration.x = 0.0f;
@@ -208,13 +206,13 @@ static void gameplay_setup(gameplay_t *gameplay){
     const assetsPack_t *assetsPack = assetManager_getAssetsPack(gameplay->am);
 
     const sprite_t *sprite = assetManager_getSprite(gameplay->am, assetsPack->ballID);
-    gameplay->ball.radius = (uint8_t)(sprite->size.width / 2);
+    gameplay->ball.radius = (float)(sprite->size.width) / 2.00f;
     gameplay->ball.restitution = 0.5f;
 
     gameplay->ball.movementBounds.position.x = map->tileSize_pixels.width;
     gameplay->ball.movementBounds.position.y = map->tileSize_pixels.height;
-    gameplay->ball.movementBounds.size.width = map->size_tiles.width * (map->tileSize_pixels.width - 1);
-    gameplay->ball.movementBounds.size.height = map->size_tiles.height * (map->tileSize_pixels.height -1);
+    gameplay->ball.movementBounds.size.width = (map->size_tiles.width * map->tileSize_pixels.width) - 1;
+    gameplay->ball.movementBounds.size.height = (map->size_tiles.height * map->tileSize_pixels.height) -1;
 
     gameplay->ball.id = assetsPack->ballID;
 }

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "assetManager.h"
-#include "basicTypes.h"
 #include "input.h"
 #include "gameplayRenderer.h"
 
@@ -12,7 +11,7 @@ typedef struct {
     floatVector2_t velocity;
     floatVector2_t acceleration;
 
-    uint8_t radius;
+    float radius;
 
     float restitution;
 
