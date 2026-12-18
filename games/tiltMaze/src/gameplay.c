@@ -8,6 +8,8 @@
 #define MAX_VELOCITY 20.0f
 
 #define GRAVITATIONAL_ACCELERATION 9.81f
+#define PIXELS_PER_METER           45.0f
+
 
 #include "gameplay.h"
 #include "ui.h"
@@ -185,8 +187,8 @@ static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTi
     imu_t *imu = input_getImu(gameplay->input);
     orientation_t orient = imu_getOrientation_rad(imu);
 
-    gameplay->ball.acceleration.x = -GRAVITATIONAL_ACCELERATION * sinf(orient.pitch);
-    gameplay->ball.acceleration.y = -GRAVITATIONAL_ACCELERATION * sinf(orient.roll);
+    gameplay->ball.acceleration.x = -GRAVITATIONAL_ACCELERATION * PIXELS_PER_METER * sinf(orient.pitch);
+    gameplay->ball.acceleration.y = -GRAVITATIONAL_ACCELERATION * PIXELS_PER_METER * sinf(orient.roll);
 
     gameplay_countNewBallPosition(gameplay, deltaTime_ms);
 
