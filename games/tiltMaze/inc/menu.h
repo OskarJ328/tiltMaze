@@ -1,6 +1,7 @@
 #pragma once
 
 #include "menu_settings.h"
+#include "physicsManager.h"
 
 typedef enum{
     MENU_ACTION_NONE,
@@ -22,7 +23,8 @@ typedef enum{
 typedef struct{
     input_t *input;
     assetManager_t *am;
-    
+    physicsManager_t *pm;
+
     menuWindow_t window;
     menu_mainOption_t mainOption;
     
@@ -35,6 +37,6 @@ typedef struct{
 }menu_t;
 
 
-void menu_init(menu_t *menu, input_t *input, assetManager_t *am);
+void menu_init(menu_t *menu, input_t *input, assetManager_t *am, physicsManager_t *pm);
 menuAction_t menu_update(menu_t *menu);
 void menu_render(menu_t *menu, renderer_t *renderer);

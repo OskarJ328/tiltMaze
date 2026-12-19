@@ -1,5 +1,6 @@
 #include "menu.h"
 #include "menu_settings.h"
+#include "physicsManager.h"
 #include "utils.h"
 
 
@@ -46,9 +47,10 @@ static void menu_createButtonGraphics(assetManager_t *am, Size screenSize){
     ui_createButtonGraphic(&info_buttonGraphic, fontID, defaultColor, pointedColor, textFrameID, info_pos);
 }
 
-void menu_init(menu_t *menu, input_t *input, assetManager_t *am){
+void menu_init(menu_t *menu, input_t *input, assetManager_t *am, physicsManager_t *pm){
     menu->input = input;
     menu->am = am;
+    menu->pm = pm;
 
     menu->mainOption = MENU_MAIN_NEW_GAME;
     menu->window = MENU_WINDOW_MAIN;
@@ -57,7 +59,7 @@ void menu_init(menu_t *menu, input_t *input, assetManager_t *am){
     menu->option_wasRendered = false;
     menu->buttonGraphics_wereCreated = false;
 
-    menu_settings_init(&menu->settings, input, am);
+    menu_settings_init(&menu->settings, input, am, pm);
 }
 
 menuAction_t menu_update(menu_t *menu){

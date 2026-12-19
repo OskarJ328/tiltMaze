@@ -2,6 +2,7 @@
 
 #include "assetManager.h"
 #include "input.h"
+#include "physicsManager.h"
 #include "renderer.h"
 #include "ui.h"
 
@@ -38,6 +39,8 @@ typedef struct
 {
     input_t *input;
     assetManager_t *am;
+    physicsManager_t *pm;
+
     ButtonGraphic buttonGraphics[8];
     
     menu_settingsOption_t main_option;
@@ -52,6 +55,6 @@ typedef struct
 
 }menu_settings_t;
 
-void menu_settings_init(menu_settings_t *settings, input_t *input, assetManager_t *am);
+void menu_settings_init(menu_settings_t *settings, input_t *input, assetManager_t *am, physicsManager_t *pm);
 menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings);
 void menu_settingsRender(menu_settings_t *settings, renderer_t *renderer);

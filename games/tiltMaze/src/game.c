@@ -13,7 +13,7 @@ void game_init(game_t *game, input_t *input){
     physicsManager_init(&game->pm);
     renderer_init(&game->renderer, &game->am, ILI9341_WHITE);
     
-    menu_init(&game->menu, input, &game->am);
+    menu_init(&game->menu, input, &game->am, &game->pm);
     gameplay_init(&game->gameplay, input, &game->am, &game->pm);
     gameOver_init(&game->gameOver, input, &game->am);
     //renderer_drawMap(renderer, MAP_FANTASY);

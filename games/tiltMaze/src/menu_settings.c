@@ -4,6 +4,7 @@
 #include "button.h"
 #include "joystick.h"
 #include "map.h"
+#include "physicsManager.h"
 #include "renderer.h"
 #include "ui.h"
 #include "utils.h"
@@ -91,10 +92,12 @@ static void style_renderWindow(menu_settings_t *settings, renderer_t *renderer)
 }
 
 
-void menu_settings_init(menu_settings_t *settings, input_t *input, assetManager_t *am)
+void menu_settings_init(menu_settings_t *settings, input_t *input, assetManager_t *am, physicsManager_t *pm)
 {
     settings->input = input;
     settings->am = am;
+    settings->pm = pm;
+
     settings->main_option = MENU_SETTINGS_MAIN_MAP;
     settings->map_option = MENU_SETTINGS_MAP_EASY;
     settings->style_option = MENU_SETTINGS_STYLE_ICE;
@@ -171,7 +174,6 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
             {
                 case MENU_SETTINGS_MAP_EASY:
                     
-
                     if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
                     {
                         settings->map_option = MENU_SETTINGS_MAP_NORMAL;
@@ -185,8 +187,8 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                         settings-> option_wasRendered = false;
                     }
                     break;
+
                 case MENU_SETTINGS_MAP_NORMAL:
-                    assetManager_setMap(settings->am, MAP_FANTASY_2);
 
                     if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
                     {
@@ -201,6 +203,7 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                         settings-> option_wasRendered = false;
                     } 
                     break;
+
                 default:
                     break;
             }
@@ -224,6 +227,9 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                         settings->buttonGraphics_wereCreated = false;
 
                         assetManager_setAssetsPack(settings->am, ASSETS_ICE);
+                        
+                        physicsManager_setTilePhysics(settings->pm, PHYSICS_TILE_ICE);
+                        physicsManager_setBallPhysics(settings->pm, PHYSICS_BALL_ICE);
 
                         return MENU_SETTINGS_ACTION_NEW_ASSETS;
                     }
@@ -246,6 +252,9 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                         settings->buttonGraphics_wereCreated = false;
 
                         assetManager_setAssetsPack(settings->am, ASSETS_WOOD);
+
+                        physicsManager_setTilePhysics(settings->pm, PHYSICS_TILE_WOOD);
+                        physicsManager_setBallPhysics(settings->pm, PHYSICS_BALL_WOOD);
 
                         return MENU_SETTINGS_ACTION_NEW_ASSETS;
                     }
