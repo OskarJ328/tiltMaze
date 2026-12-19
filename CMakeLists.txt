@@ -43,6 +43,8 @@ add_executable(${CMAKE_PROJECT_NAME}
     gameEngine/src/imu.c
     gameEngine/src/debug.c
     gameEngine/src/assets.c
+    gameEngine/src/physicsManager.c
+    gameEngine/src/ball.c
     libraries/src/button.c
     libraries/src/joystick.c
     libraries/src/ili9341.c

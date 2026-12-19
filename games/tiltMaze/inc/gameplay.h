@@ -3,22 +3,8 @@
 #include "assetManager.h"
 #include "input.h"
 #include "gameplayRenderer.h"
-
-typedef struct {
-    vector2_t position;
-
-    floatVector2_t floatPosition;
-    floatVector2_t velocity;
-    floatVector2_t acceleration;
-
-    float radius;
-
-    float restitution;
-
-    rectangle_t movementBounds;
-
-    SpriteID id;
-}ball_t;
+#include "ball.h"
+#include "physicsManager.h"
 
 typedef enum{
     GAMEPLAY_ACTION_NONE,
@@ -31,8 +17,13 @@ typedef struct{
     map_t *map;
     ball_t ball;
 
+    float effectiveMuStatic;
+    float effectiveMuRolling;
+    float effectiveDamping;
+
     input_t *input;
     assetManager_t *am;
+    physicsManager_t *pm;
 
     bool wasLaunched_update;
     bool wasLaunched_render;
@@ -41,7 +32,7 @@ typedef struct{
 
 
 
-void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am);
+void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am, physicsManager_t *pm);
 void gameplay_start(gameplay_t *gameplay);
 gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms);
 void gameplay_render(gameplay_t *gameplay, renderer_t *renderer);

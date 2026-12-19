@@ -5,22 +5,19 @@
 
 */
 
-#define MAX_VELOCITY 20.0f
+#include "tile.h"
+#define MAX_VELOCITY 220.0f
 
 #define GRAVITATIONAL_ACCELERATION 9.81f
 #define PIXELS_PER_METER           45.0f
-
-// Parametry tarcia (przykładowo: drewniana plansza i stalowa kulka)
-#define SPHERE_INERTIA_FACTOR      (5.0f / 7.0f) // Bezwładność obrotowa pełnej kuli (~0.714)
-#define MU_STATIC                  0.06f         // Tarcie statyczne (~3.4 deg progu ruszenia)
-#define MU_ROLLING                 0.025f        // Tarcie toczne (mniejsze niż statyczne!)
-#define VISCOUS_DAMPING            0.85f         // Opór proporcjonalny do prędkości
 #define STOP_SPEED_THRESHOLD       0.5f          // Próg prędkości [px/s], poniżej którego kulka staje
 
 #include "gameplay.h"
 #include "ui.h"
 #include "utils.h"
 #include "debug.h"
+#include "physicsManager.h"
+
 #include "math.h"
 
 static inline float vec2f_length(floatVector2_t v){
@@ -139,7 +136,7 @@ static void gameplay_resolveBallCollision(gameplay_t *gameplay){
                     penetration = radius;
                 }
 
-                floatVector2_t newBallPosition = gameplay->ball.floatPosition;;
+                floatVector2_t newBallPosition = gameplay->ball.floatPosition;
                 newBallPosition.x += normalVec.x * penetration;
                 newBallPosition.y += normalVec.y * penetration;
                 gameplay_setBallPosition(&gameplay->ball, newBallPosition);
@@ -147,8 +144,8 @@ static void gameplay_resolveBallCollision(gameplay_t *gameplay){
                 float normalVelocity = gameplay->ball.velocity.x * normalVec.x + gameplay->ball.velocity.y * normalVec.y;
                 if(normalVelocity < 0.0f){
                     floatVector2_t newBallVelocity = gameplay->ball.velocity;
-                    newBallVelocity.x -= (1.0f + gameplay->ball.restitution) * normalVelocity * normalVec.x;
-                    newBallVelocity.y -= (1.0f + gameplay->ball.restitution) * normalVelocity * normalVec.y;
+                    newBallVelocity.x -= (1.0f + gameplay->ball.physics.restitution) * normalVelocity * normalVec.x;
+                    newBallVelocity.y -= (1.0f + gameplay->ball.physics.restitution) * normalVelocity * normalVec.y;
                     gameplay_setBallVelocity(&gameplay->ball, newBallVelocity);
                 }
             }
@@ -187,7 +184,7 @@ static void gameplay_updateBallPhysics(gameplay_t *gameplay, floatVector2_t grav
 
     // 1. KULKA W SPOCZYNKU — sprawdzamy tarcie statyczne
     if (speed < STOP_SPEED_THRESHOLD) {
-        float maxStaticDecel = MU_STATIC * normalAcc;
+        float maxStaticDecel = gameplay->effectiveMuStatic * normalAcc;
 
         if (gravAccLen <= maxStaticDecel) {
             // Tarcie statyczne utrzymuje kulkę w miejscu mimo lekkiego przechyłu / szumu IMU
@@ -197,7 +194,7 @@ static void gameplay_updateBallPhysics(gameplay_t *gameplay, floatVector2_t grav
         }
 
         // Przekroczono próg tarcia statycznego — kulka rusza, a opór przechodzi w tarcie toczne
-        float netScale = fmaxf(0.0f, gravAccLen - MU_ROLLING * normalAcc) / gravAccLen;
+        float netScale = fmaxf(0.0f, gravAccLen - gameplay->effectiveMuRolling * normalAcc) / gravAccLen;
         gameplay->ball.acceleration.x = gravAcc.x * netScale;
         gameplay->ball.acceleration.y = gravAcc.y * netScale;
 
@@ -212,13 +209,13 @@ static void gameplay_updateBallPhysics(gameplay_t *gameplay, floatVector2_t grav
         vel.y += gravAcc.y * dt_s;
 
         // Tłumienie proporcjonalne do prędkości
-        float viscousFactor = fmaxf(0.0f, 1.0f - VISCOUS_DAMPING * dt_s);
+        float viscousFactor = fmaxf(0.0f, 1.0f - gameplay->effectiveDamping * dt_s);
         vel.x *= viscousFactor;
         vel.y *= viscousFactor;
 
         // Tarcie toczne Coulomba działające przeciwnie do wektora prędkości
         float newSpeed = vec2f_length(vel);
-        float rollingDecelDeltaV = MU_ROLLING * normalAcc * dt_s;
+        float rollingDecelDeltaV = gameplay->effectiveMuRolling * normalAcc * dt_s;
 
         // Zabezpieczenie przed tzw. zero-crossing (drganiem wokół zera przy zatrzymaniu)
         if (newSpeed <= rollingDecelDeltaV) {
@@ -261,8 +258,8 @@ static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTi
 
     // Składowa styczna do planszy (uwzględniająca moment bezwładności toczącej się kuli)
     floatVector2_t gravAcc = {
-        .x = -baseAcc * SPHERE_INERTIA_FACTOR * sinf(orient.pitch),
-        .y = -baseAcc * SPHERE_INERTIA_FACTOR * sinf(orient.roll)
+        .x = -baseAcc * gameplay->ball.physics.inertiaFactor * sinf(orient.pitch),
+        .y = -baseAcc * gameplay->ball.physics.inertiaFactor * sinf(orient.roll)
     };
 
     // Składowa prostopadła do planszy (siła nacisku); fmaxf chroni przed ujemnym tarciem przy odwróceniu konsoli
@@ -287,7 +284,6 @@ static void gameplay_setup(gameplay_t *gameplay){
 
     const sprite_t *sprite = assetManager_getSprite(gameplay->am, assetsPack->ballID);
     gameplay->ball.radius = (float)(sprite->size.width) / 2.00f;
-    gameplay->ball.restitution = 0.5f;
 
     gameplay->ball.movementBounds.position.x = map->tileSize_pixels.width;
     gameplay->ball.movementBounds.position.y = map->tileSize_pixels.height;
@@ -295,10 +291,18 @@ static void gameplay_setup(gameplay_t *gameplay){
     gameplay->ball.movementBounds.size.height = (map->size_tiles.height * map->tileSize_pixels.height) -1;
 
     gameplay->ball.id = assetsPack->ballID;
+
+    gameplay->ball.physics = physicsManager_getBallPhysics(gameplay->pm);
+    tilePhysics_t tilePhysics = physicsManager_getTilePhysics(gameplay->pm);
+    gameplay->effectiveMuStatic = tilePhysics.muStatic * gameplay->ball.physics.frictionFactor;
+    gameplay->effectiveMuRolling = tilePhysics.muRolling * gameplay->ball.physics.frictionFactor;
+    gameplay->effectiveDamping = tilePhysics.viscousDamping * gameplay->ball.physics.dampingFactor;
+
 }
 
-void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am){
+void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am, physicsManager_t *pm){
     gameplay->am = am;
+    gameplay->pm = pm;
     gameplay->input = input;
     gameplay->wasLaunched_render = false;
     gameplay->wasLaunched_update = false;

@@ -1,5 +1,6 @@
 #include "game.h"
 #include "assetManager.h"
+#include "physicsManager.h"
 #include "renderer.h"
 #include "ui.h"
 
@@ -9,10 +10,11 @@ void game_init(game_t *game, input_t *input){
     game->state = GAME_STATE_MENU;
 
     assetManager_init(&game->am);
+    physicsManager_init(&game->pm);
     renderer_init(&game->renderer, &game->am, ILI9341_WHITE);
     
     menu_init(&game->menu, input, &game->am);
-    gameplay_init(&game->gameplay, input, &game->am);
+    gameplay_init(&game->gameplay, input, &game->am, &game->pm);
     gameOver_init(&game->gameOver, input, &game->am);
     //renderer_drawMap(renderer, MAP_FANTASY);
 }

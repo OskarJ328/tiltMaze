@@ -20,11 +20,19 @@ typedef enum {
     TILE_TYPE_NULL
 }TileType;
 
+typedef struct
+{
+    float muStatic;
+    float muRolling;
+    float viscousDamping;
+
+}tilePhysics_t;
+
 typedef struct {
     TileType type;
-
+    tilePhysics_t physics;
+    
     SpriteID spriteId;
-    uint8_t flag;
 }tile_t;
 
 extern tile_t tiles[10];

@@ -1,0 +1,139 @@
+#include "physicsManager.h"
+#include "tile.h"
+#include "utils.h"
+
+static const ballPhysics_t ballPhysics[5] = 
+{
+    [PHYSICS_BALL_ICE] = 
+    {
+        .dampingFactor  = 0.65f,
+        .frictionFactor = 0.30f,
+        .inertiaFactor  = 5.0f / 7.0f,
+        .restitution    = 0.40f
+    },
+    [PHYSICS_BALL_WOOD] = 
+    {
+        .dampingFactor  = 1.35f,
+        .frictionFactor = 1.15f,
+        .inertiaFactor  = 5.0f / 7.0f,
+        .restitution    = 0.45f
+    },
+    [PHYSICS_BALL_STEEL] = 
+    {
+        .dampingFactor  = 1.00f,
+        .frictionFactor = 1.00f,
+        .inertiaFactor  = 5.0f / 7.0f,
+        .restitution    = 0.55f
+    },
+    [PHYSICS_BALL_STONE] = 
+    {
+        .dampingFactor  = 0.85f,
+        .frictionFactor = 1.30f,
+        .inertiaFactor  = 5.0f / 7.0f,
+        .restitution    = 0.25f
+    },
+    [PHYSICS_BALL_RUBBER] = 
+    {
+        .dampingFactor  = 1.25f,
+        .frictionFactor = 1.75f,
+        .inertiaFactor  = 5.0f / 7.0f,
+        .restitution    = 0.85f
+    }
+};
+
+static const tilePhysics_t tilePhysics[5] = 
+{
+    [PHYSICS_TILE_ICE] = 
+    {
+        .muRolling      = 0.004f,
+        .muStatic       = 0.012f,
+        .viscousDamping = 0.15f
+    },
+    [PHYSICS_TILE_WOOD] = 
+    {
+        .muRolling      = 0.025f,
+        .muStatic       = 0.060f,
+        .viscousDamping = 0.85f
+    },
+    [PHYSICS_TILE_STEEL] = 
+    {
+        .muRolling      = 0.012f,
+        .muStatic       = 0.035f,
+        .viscousDamping = 0.45f
+    },
+    [PHYSICS_TILE_STONE] = 
+    {
+        .muRolling      = 0.040f,
+        .muStatic       = 0.090f,
+        .viscousDamping = 1.20f
+    },
+    [PHYSICS_TILE_RUBBER] = 
+    {
+        .muRolling      = 0.085f,
+        .muStatic       = 0.150f,
+        .viscousDamping = 2.10f
+    }
+};
+
+static void physicsManager_changeTilePhysics(tile_t *tiles, tilePhysics_t tilePhysics)
+{
+    tiles[TILE_FLOOR_1].physics = tilePhysics;
+    tiles[TILE_FLOOR_2].physics = tilePhysics;
+    tiles[TILE_FLOOR_3].physics = tilePhysics;
+}
+
+
+
+void physicsManager_init(physicsManager_t *pm)
+{
+    pm->ballPhysics = ballPhysics;
+    pm->ballPhysicsCount = ARRAY_SIZE(ballPhysics);
+    pm->currentBallPhysicsID = PHYSICS_BALL_WOOD;
+    
+    pm->tilePhysics = tilePhysics;
+    pm->tilePhysicsCount = ARRAY_SIZE(tilePhysics);
+    pm->currentTilePhysicsID = PHYSICS_TILE_WOOD;
+
+    pm->tiles = tiles;
+
+    physicsManager_changeTilePhysics(pm->tiles, pm->tilePhysics[pm->currentTilePhysicsID]);
+}
+
+void physicsManager_setBallPhysics(physicsManager_t *pm, BallPhysicsID id)
+{
+    if(id >= pm->ballPhysicsCount)
+    {
+        return;
+    }
+    pm->currentBallPhysicsID = id; 
+}
+
+const ballPhysics_t physicsManager_getBallPhysics(physicsManager_t *pm)
+{
+    return pm->ballPhysics[pm->currentBallPhysicsID];
+}
+
+BallPhysicsID physicsManager_getCurrentBallPhysicsID(physicsManager_t *pm)
+{
+    return pm->currentBallPhysicsID;
+}
+
+void physicsManager_setTilePhysics(physicsManager_t *pm, TilePhysicsID id)
+{
+    if(id >= pm->tilePhysicsCount)
+    {
+        return;
+    }
+    pm->currentTilePhysicsID = id;
+    physicsManager_changeTilePhysics(pm->tiles, pm->tilePhysics[pm->currentTilePhysicsID]);
+}
+
+tilePhysics_t physicsManager_getTilePhysics(physicsManager_t *pm)
+{
+    return pm->tilePhysics[pm->currentTilePhysicsID];
+}
+
+TilePhysicsID physicsManager_getCurrentTilePhysicsID(physicsManager_t *pm)
+{
+    return pm->currentTilePhysicsID;
+}
