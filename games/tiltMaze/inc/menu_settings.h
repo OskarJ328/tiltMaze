@@ -3,7 +3,6 @@
 #include "assetManager.h"
 #include "input.h"
 #include "physicsManager.h"
-#include "renderer.h"
 #include "ui.h"
 
 typedef enum
@@ -23,7 +22,13 @@ typedef enum
     MENU_SETTINGS_STYLE_ICE,
     MENU_SETTINGS_STYLE_ICE_FAKE,
     MENU_SETTINGS_STYLE_WOOD,
-    MENU_SETTINGS_STYLE_WOOD_FAKE
+    MENU_SETTINGS_STYLE_WOOD_FAKE,
+    MENU_SETTINGS_STYLE_STEEL,
+    MENU_SETTINGS_STYLE_STEEL_FAKE,
+    MENU_SETTINGS_STYLE_STONE,
+    MENU_SETTINGS_STYLE_STONE_FAKE,
+    MENU_SETTINGS_STYLE_RUBBER,
+    MENU_SETTINGS_STYLE_RUBBER_FAKE
 
 }menu_settingsOption_t;
 

@@ -1,12 +1,4 @@
 #include "menu_settings.h"
-#include "assetManager.h"
-#include "basicTypes.h"
-#include "button.h"
-#include "joystick.h"
-#include "map.h"
-#include "physicsManager.h"
-#include "renderer.h"
-#include "ui.h"
 #include "utils.h"
 
 #define JOYSTICK_UP 80.0f
@@ -89,6 +81,19 @@ static void style_renderWindow(menu_settings_t *settings, renderer_t *renderer)
     ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
     //ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_ICE], "Ice Style");
     //ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_WOOD], "Wood Style");
+}
+
+static void style_drawSprites(renderer_t *renderer, ButtonGraphic *btnGrph, AssetsID assetsID)
+{
+    AssetsID currentAssetsID = assetManager_getCurrentAssetsID(renderer->am);
+    assetManager_setAssetsPack(renderer->am, assetsID);
+
+    const assetsPack_t *assets = assetManager_getAssetsPack(renderer->am);
+    SpriteID sprites[5] = {assets->floorID_1, assets->floorID_3, assets->wallID_1, assets->wallID_3, assets->holeID};
+
+    ui_drawSpritesInButtonGraphic(renderer, btnGrph, sprites, ARRAY_SIZE(sprites));
+
+    assetManager_setAssetsPack(renderer->am, currentAssetsID);  
 }
 
 
@@ -235,7 +240,7 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                     }
                     if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
                     {
-                        settings->style_option = MENU_SETTINGS_STYLE_WOOD;
+                        settings->style_option = MENU_SETTINGS_STYLE_RUBBER;
                         settings->option_wasRendered = false;
                     }
                     if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
@@ -244,6 +249,7 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                         settings-> option_wasRendered = false;
                     }
                     break;
+
                 case MENU_SETTINGS_STYLE_WOOD:
                     if(button_wasPressed(button_confirm))
                     {
@@ -265,10 +271,89 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                     }
                     if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
                     {
+                        settings->style_option = MENU_SETTINGS_STYLE_STEEL;
+                        settings-> option_wasRendered = false;
+                    } 
+                    break;
+
+                case MENU_SETTINGS_STYLE_STEEL:
+                    if(button_wasPressed(button_confirm))
+                    {
+                        settings->window_wasRendered = false;
+                        settings->option_wasRendered = false;
+                        settings->buttonGraphics_wereCreated = false;
+
+                        assetManager_setAssetsPack(settings->am, ASSETS_STEEL);
+
+                        physicsManager_setTilePhysics(settings->pm, PHYSICS_TILE_STEEL);
+                        physicsManager_setBallPhysics(settings->pm, PHYSICS_BALL_STEEL);
+
+                        return MENU_SETTINGS_ACTION_NEW_ASSETS;
+                    }
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
+                    {
+                        settings->style_option = MENU_SETTINGS_STYLE_WOOD;
+                        settings->option_wasRendered = false;
+                    }
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
+                    {
+                        settings->style_option = MENU_SETTINGS_STYLE_STONE;
+                        settings-> option_wasRendered = false;
+                    } 
+                    break;
+
+                case MENU_SETTINGS_STYLE_STONE:
+                    if(button_wasPressed(button_confirm))
+                    {
+                        settings->window_wasRendered = false;
+                        settings->option_wasRendered = false;
+                        settings->buttonGraphics_wereCreated = false;
+
+                        assetManager_setAssetsPack(settings->am, ASSETS_STONE);
+
+                        physicsManager_setTilePhysics(settings->pm, PHYSICS_TILE_STONE);
+                        physicsManager_setBallPhysics(settings->pm, PHYSICS_BALL_STONE);
+
+                        return MENU_SETTINGS_ACTION_NEW_ASSETS;
+                    }
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
+                    {
+                        settings->style_option = MENU_SETTINGS_STYLE_STEEL;
+                        settings->option_wasRendered = false;
+                    }
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
+                    {
+                        settings->style_option = MENU_SETTINGS_STYLE_RUBBER;
+                        settings-> option_wasRendered = false;
+                    } 
+                    break;
+
+                case MENU_SETTINGS_STYLE_RUBBER:
+                    if(button_wasPressed(button_confirm))
+                    {
+                        settings->window_wasRendered = false;
+                        settings->option_wasRendered = false;
+                        settings->buttonGraphics_wereCreated = false;
+
+                        assetManager_setAssetsPack(settings->am, ASSETS_RUBBER);
+
+                        physicsManager_setTilePhysics(settings->pm, PHYSICS_TILE_RUBBER);
+                        physicsManager_setBallPhysics(settings->pm, PHYSICS_BALL_RUBBER);
+
+                        return MENU_SETTINGS_ACTION_NEW_ASSETS;
+                    }
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
+                    {
+                        settings->style_option = MENU_SETTINGS_STYLE_STONE;
+                        settings->option_wasRendered = false;
+                    }
+                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
+                    {
                         settings->style_option = MENU_SETTINGS_STYLE_ICE;
                         settings-> option_wasRendered = false;
                     } 
                     break;
+                
                 default:
                     break;
             }
@@ -354,26 +439,31 @@ void menu_settingsRender(menu_settings_t *settings, renderer_t *renderer)
             {
                 switch(settings->style_option)
                 {
-                    case MENU_SETTINGS_STYLE_ICE:
-                        AssetsID currentAssetsID = assetManager_getCurrentAssetsID(renderer->am);
-                        assetManager_setAssetsPack(renderer->am, ASSETS_ICE);
-                        const assetsPack_t *assets = assetManager_getAssetsPack(renderer->am);
-                        SpriteID sprites[5] = {assets->floorID_1, assets->floorID_3, assets->wallID_1, assets->wallID_3, assets->holeID};
-                        assetManager_setAssetsPack(renderer->am, currentAssetsID);
-                        
+                    case MENU_SETTINGS_STYLE_ICE:                        
                         ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_ICE], "Ice");
-                        ui_drawSpritesInButtonGraphic(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_ICE_FAKE], sprites, ARRAY_SIZE(sprites));
+                        style_drawSprites(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_ICE_FAKE], ASSETS_ICE);
                         break;
-                    case MENU_SETTINGS_STYLE_WOOD:
-                        currentAssetsID = assetManager_getCurrentAssetsID(renderer->am);
-                        assetManager_setAssetsPack(renderer->am, ASSETS_WOOD);
-                        assets = assetManager_getAssetsPack(renderer->am);
-                        SpriteID spritess[5] = {assets->floorID_1, assets->floorID_3, assets->wallID_1, assets->wallID_3, assets->holeID};
-                        assetManager_setAssetsPack(renderer->am, currentAssetsID);
-                        
+
+                    case MENU_SETTINGS_STYLE_WOOD:                        
                         ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_WOOD], "Wood");
-                        ui_drawSpritesInButtonGraphic(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_WOOD_FAKE], spritess, ARRAY_SIZE(spritess));
+                        style_drawSprites(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_WOOD_FAKE], ASSETS_WOOD);
                         break;
+
+                    case MENU_SETTINGS_STYLE_STEEL:
+                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_STEEL], "Steel");
+                        style_drawSprites(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_STEEL_FAKE], ASSETS_STEEL);
+                        break;
+
+                    case MENU_SETTINGS_STYLE_STONE:
+                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_STONE], "Stone");
+                        style_drawSprites(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_STONE_FAKE], ASSETS_STONE);
+                        break;
+
+                    case MENU_SETTINGS_STYLE_RUBBER:
+                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_RUBBER], "Rubber");
+                        style_drawSprites(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_RUBBER_FAKE], ASSETS_RUBBER);
+                        break;
+
                     default:
                         break;      
                 }
