@@ -1,4 +1,5 @@
 #include "physicsManager.h"
+#include "ball.h"
 #include "tile.h"
 #include "utils.h"
 
@@ -82,6 +83,39 @@ static void physicsManager_changeTilePhysics(tile_t *tiles, tilePhysics_t tilePh
     tiles[TILE_FLOOR_3].physics = tilePhysics;
 }
 
+static const ballLightStyle_t ballLightStyles[5] = 
+{
+    [PHYSICS_BALL_ICE] = 
+    {
+        .ambient          = 0.40f,
+        .specularStrength = 0.90f,
+        .shininessLevel   = 3
+    },
+    [PHYSICS_BALL_WOOD] = 
+    {
+        .ambient          = 0.30f,
+        .specularStrength = 0.25f,
+        .shininessLevel   = 2
+    },
+    [PHYSICS_BALL_STEEL] = 
+    {
+        .ambient          = 0.25f,
+        .specularStrength = 0.95f,
+        .shininessLevel   = 3
+    },
+    [PHYSICS_BALL_STONE] = 
+    {
+        .ambient          = 0.30f,
+        .specularStrength = 0.08f,
+        .shininessLevel   = 1
+    },
+    [PHYSICS_BALL_RUBBER] = 
+    {
+        .ambient          = 0.28f,
+        .specularStrength = 0.20f,
+        .shininessLevel   = 1
+    }
+};
 
 
 void physicsManager_init(physicsManager_t *pm)
@@ -90,6 +124,8 @@ void physicsManager_init(physicsManager_t *pm)
     pm->ballPhysicsCount = ARRAY_SIZE(ballPhysics);
     pm->currentBallPhysicsID = PHYSICS_BALL_WOOD;
     
+    pm->ballLightStyles = ballLightStyles;
+
     pm->tilePhysics = tilePhysics;
     pm->tilePhysicsCount = ARRAY_SIZE(tilePhysics);
     pm->currentTilePhysicsID = PHYSICS_TILE_WOOD;
@@ -108,7 +144,7 @@ void physicsManager_setBallPhysics(physicsManager_t *pm, BallPhysicsID id)
     pm->currentBallPhysicsID = id; 
 }
 
-const ballPhysics_t physicsManager_getBallPhysics(physicsManager_t *pm)
+ballPhysics_t physicsManager_getBallPhysics(physicsManager_t *pm)
 {
     return pm->ballPhysics[pm->currentBallPhysicsID];
 }
@@ -116,6 +152,11 @@ const ballPhysics_t physicsManager_getBallPhysics(physicsManager_t *pm)
 BallPhysicsID physicsManager_getCurrentBallPhysicsID(physicsManager_t *pm)
 {
     return pm->currentBallPhysicsID;
+}
+
+ballLightStyle_t physicsManager_getBallLightStyle(physicsManager_t *pm)
+{
+    return pm->ballLightStyles[pm->currentBallPhysicsID];
 }
 
 void physicsManager_setTilePhysics(physicsManager_t *pm, TilePhysicsID id)

@@ -29,7 +29,7 @@ typedef struct
     uint8_t ballPhysicsCount;
     BallPhysicsID currentBallPhysicsID;
 
-    ball_t *ball;
+    const ballLightStyle_t *ballLightStyles;
 
     const tilePhysics_t *tilePhysics;
     uint8_t tilePhysicsCount;
@@ -45,6 +45,8 @@ void physicsManager_init(physicsManager_t *pm);
 void physicsManager_setBallPhysics(physicsManager_t *pm, BallPhysicsID id);
 ballPhysics_t physicsManager_getBallPhysics(physicsManager_t *pm);
 BallPhysicsID physicsManager_getCurrentBallPhysicsID(physicsManager_t *pm);
+
+ballLightStyle_t physicsManager_getBallLightStyle(physicsManager_t *pm);
 
 void physicsManager_setTilePhysics(physicsManager_t *pm, TilePhysicsID id);
 tilePhysics_t physicsManager_getTilePhysics(physicsManager_t *pm);

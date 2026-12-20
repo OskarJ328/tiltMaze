@@ -1,6 +1,6 @@
 #include "gameplayRenderer.h"
-#include "assetManager.h"
 #include "utils.h"
+
 #include <math.h>
 #include <stdlib.h>
 
@@ -8,13 +8,6 @@
 #define MAX_TILE_SIZE_PXL 16
 
 static uint16_t finalSpriteData[MAX_TILE_SIZE_PXL * MAX_TILE_SIZE_PXL * MAX_TILES];
-
-typedef struct
-{
-    float ambient;
-    float specularStrength;
-    uint8_t shininessLevel;
-} ballLightStyle_t;
 
 static inline float calcLen_vec3f(floatVector3_t vec){
     return sqrtf(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
@@ -259,7 +252,7 @@ void ball_renderDynamic3D(uint16_t *buffer, Size bufferSize,
 }
 
 
-void gameplayRenderer_drawBall(renderer_t *renderer, SpriteID ballSpriteID, floatVector2_t ballPosition, float roll_rad, float pitch_rad){
+void gameplayRenderer_drawBall(renderer_t *renderer, SpriteID ballSpriteID, const ballLightStyle_t *ballLight, floatVector2_t ballPosition, float roll_rad, float pitch_rad){
     map_t *map = assetManager_getCurrentMap(renderer->am);
     if(map == NULL){
         return;
@@ -395,14 +388,8 @@ void gameplayRenderer_drawBall(renderer_t *renderer, SpriteID ballSpriteID, floa
     floatVector2_t localBall;
     localBall.x = ballPosition.x - (float)finalSpriteOffset_pxl.x;
     localBall.y = ballPosition.y - (float)finalSpriteOffset_pxl.y;
-    
-    static const ballLightStyle_t ballLight = {
-    .ambient = 0.30f,
-    .specularStrength = 0.85f,
-    .shininessLevel = 3
-    };
 
-    ball_renderDynamic3D(finalSpriteData, finalSpriteSize_pxl, finalSpriteSize_tiles, map->tileSize_pixels, wallTileMask, localBall, ballSprite, roll_rad, pitch_rad, 0.50f, &ballLight);
+    ball_renderDynamic3D(finalSpriteData, finalSpriteSize_pxl, finalSpriteSize_tiles, map->tileSize_pixels, wallTileMask, localBall, ballSprite, roll_rad, pitch_rad, 0.50f, ballLight);
     
     image_t finalSpriteImage = {
         .Buffer = finalSpriteData,

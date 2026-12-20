@@ -1,11 +1,4 @@
-/*
-!!! PRZYJMUJE KONWENCJE ZE PRZY PARZYSTEJ SZEROKOSCI/WYSOKOSCI OBJECTU SRODEK ZNAJDUJE SIE W PIXELU BARDZIEJ NA PRAWO/NIZEJ CZYLI O WYZSZYM INDEKSIE !!!
-!!! PRZYKLADOWO: WIDTH = 8, INDEKSY = {0,1,2...7} -> SRODEK = 4, HEIGHT = 10, INDEKSY = {0,1,2...9} -> SRODEK = 5 !!!
 
-
-*/
-
-#include "tile.h"
 #define MAX_VELOCITY 220.0f
 
 #define GRAVITATIONAL_ACCELERATION 9.81f
@@ -16,7 +9,6 @@
 #include "ui.h"
 #include "utils.h"
 #include "debug.h"
-#include "physicsManager.h"
 
 #include "math.h"
 
@@ -162,20 +154,6 @@ static bool gameplay_isBallInHole(gameplay_t *gameplay){
     return false;
 }
 
-static void gameplay_countNewBallPosition(gameplay_t *gameplay, uint32_t deltaTime_ms){
-    float dt_s = deltaTime_ms / 1000.0f;
-    
-    floatVector2_t newBallVelocity = gameplay->ball.velocity;
-    newBallVelocity.x += gameplay->ball.acceleration.x * dt_s;
-    newBallVelocity.y += gameplay->ball.acceleration.y * dt_s;
-    gameplay_setBallVelocity(&gameplay->ball, newBallVelocity);
-
-    floatVector2_t newBallPosition = gameplay->ball.floatPosition;
-    newBallPosition.x += gameplay->ball.velocity.x * dt_s;
-    newBallPosition.y += gameplay->ball.velocity.y * dt_s;
-    gameplay_setBallPosition(&gameplay->ball, newBallPosition);
-}
-
 static void gameplay_updateBallPhysics(gameplay_t *gameplay, floatVector2_t gravAcc, float normalAcc, uint32_t deltaTime_ms){
     float dt_s = fminf(deltaTime_ms / 1000.0f, 0.05f);
     floatVector2_t vel = gameplay->ball.velocity;
@@ -293,6 +271,8 @@ static void gameplay_setup(gameplay_t *gameplay){
     gameplay->ball.id = assetsPack->ballID;
 
     gameplay->ball.physics = physicsManager_getBallPhysics(gameplay->pm);
+    gameplay->ball.lightStyle = physicsManager_getBallLightStyle(gameplay->pm);
+
     tilePhysics_t tilePhysics = physicsManager_getTilePhysics(gameplay->pm);
     gameplay->effectiveMuStatic = tilePhysics.muStatic * gameplay->ball.physics.frictionFactor;
     gameplay->effectiveMuRolling = tilePhysics.muRolling * gameplay->ball.physics.frictionFactor;
@@ -348,7 +328,7 @@ void gameplay_render(gameplay_t *gameplay, renderer_t *renderer){
             imu_t *imu = input_getImu(gameplay->input);
             orientation_t orient = imu_getOrientation_rad(imu);
             //renderer_drawMovingObject(renderer, gameplay->ball.id, gameplay->map->id, gameplay->ball.position);
-            gameplayRenderer_drawBall(renderer, gameplay->ball.id, gameplay->ball.floatPosition, -orient.pitch,- orient.roll);
+            gameplayRenderer_drawBall(renderer, gameplay->ball.id, &gameplay->ball.lightStyle, gameplay->ball.floatPosition, -orient.pitch,- orient.roll);
         }
     }
 }

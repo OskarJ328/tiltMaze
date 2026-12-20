@@ -2,6 +2,14 @@
 
 typedef struct
 {
+    float ambient;
+    float specularStrength;
+    uint8_t shininessLevel;
+    
+} ballLightStyle_t;
+
+typedef struct
+{
     float restitution;
     float inertiaFactor;
     float frictionFactor;
@@ -20,6 +28,7 @@ typedef struct
     float radius;
 
     ballPhysics_t physics;
+    ballLightStyle_t lightStyle;
 
     rectangle_t movementBounds;
 
