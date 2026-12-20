@@ -49,8 +49,18 @@ static void createButtonGraphics(assetManager_t *am, Size screenSize, ButtonGrap
     */
     ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_ICE], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
     ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_ICE_FAKE], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
+    
     ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_WOOD], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
     ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_WOOD_FAKE], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
+
+    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_STEEL], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
+    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_STEEL_FAKE], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
+
+    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_STONE], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
+    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_STONE_FAKE], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
+
+    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_RUBBER], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
+    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_RUBBER_FAKE], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
 }
 
 static void main_renderWindow(menu_settings_t *settings, renderer_t *renderer)
@@ -109,6 +119,7 @@ void menu_settings_init(menu_settings_t *settings, input_t *input, assetManager_
     settings->window = MENU_SETTINGS_WINDOW_MAIN;
     settings->option_wasRendered = false;
     settings->window_wasRendered = false;
+    settings->buttonGraphics_wereCreated = false;
 }
 
 menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){

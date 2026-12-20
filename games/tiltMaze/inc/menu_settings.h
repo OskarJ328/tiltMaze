@@ -46,7 +46,7 @@ typedef struct
     assetManager_t *am;
     physicsManager_t *pm;
 
-    ButtonGraphic buttonGraphics[8];
+    ButtonGraphic buttonGraphics[14];
     
     menu_settingsOption_t main_option;
     menu_settingsOption_t map_option;
