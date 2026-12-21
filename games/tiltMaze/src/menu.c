@@ -175,6 +175,14 @@ static void menu_renderMainWindow(menu_t *menu, renderer_t *renderer){
 
 }
 
+// wywolywane gdy styl zostal zmieniony poza menu (np. w menu pauzy) - przyciski trzeba utworzyc w nowym stylu
+void menu_onAssetsChanged(menu_t *menu){
+    menu->buttonGraphics_wereCreated = false;
+    menu->window_wasRendered = false;
+    menu->option_wasRendered = false;
+    menu_settings_onAssetsChanged(&menu->settings);
+}
+
 static void menu_renderInfoWindow(renderer_t *renderer){
     renderer_clear(renderer, ILI9341_WHITE);
     vector2_t position = {80,80};

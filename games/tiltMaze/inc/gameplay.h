@@ -1,6 +1,7 @@
 #pragma once
 
 #include "assetManager.h"
+#include "background.h"
 #include "input.h"
 #include "gameplayRenderer.h"
 #include "ball.h"
@@ -16,6 +17,10 @@ typedef enum{
 typedef struct{
     map_t *map;
     ball_t ball;
+
+    // tlo losowane raz na rozgrywke, aby po pauzie wygladalo tak samo
+    background_t background;
+    bool background_wasGenerated;
 
     float effectiveMuStatic;
     float effectiveMuRolling;
@@ -36,3 +41,9 @@ void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am, phy
 void gameplay_start(gameplay_t *gameplay);
 gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms);
 void gameplay_render(gameplay_t *gameplay, renderer_t *renderer);
+
+// obsluga pauzy
+void gameplay_requestRedraw(gameplay_t *gameplay);
+void gameplay_reloadSettings(gameplay_t *gameplay);
+void gameplay_exit(gameplay_t *gameplay);
+void gameplay_renderPaused(gameplay_t *gameplay, renderer_t *renderer);

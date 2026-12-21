@@ -87,6 +87,21 @@ void renderer_drawMap(renderer_t *renderer, map_t *map){
     }
 }
 
+void renderer_drawBackground(renderer_t *renderer, const background_t *background){
+    if(background == NULL){
+        return;
+    }
+    for(uint8_t y = 0; y < background->size_tiles.height; y++){
+        for(uint8_t x = 0; x < background->size_tiles.width; x++){
+            vector2_t position;
+            position.x = x * background->tileSize_pixels.width;
+            position.y = y * background->tileSize_pixels.height;
+            uint16_t idx = y * background->size_tiles.width + x;
+            renderer_drawTile(renderer, background->tileIds[idx], position);
+        }
+    }
+}
+
 void renderer_drawSpriteWithAlphaMask(renderer_t *renderer, SpriteID id, vector2_t position){
     const sprite_t *sprite = assetManager_getSprite(renderer->am, id);
     if(sprite == NULL){

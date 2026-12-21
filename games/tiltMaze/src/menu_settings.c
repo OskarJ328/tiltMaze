@@ -7,6 +7,7 @@
 #define JOYSTICK_RIGHT 80.0f
 
 #define SPACE_BETWEEN_BUTTON_GRAPHICS_PXL 10
+#define BUTTONS_TOP_Y_PXL 48
 
 static void createButtonGraphics(assetManager_t *am, Size screenSize, ButtonGraphic *btnGrphs)
 {   
@@ -27,7 +28,7 @@ static void createButtonGraphics(assetManager_t *am, Size screenSize, ButtonGrap
 
     vector2_t changeMap_pos;
     changeMap_pos.x = screenSize.width / 2 - (btnGrphs_size.width / 2);
-    changeMap_pos.y = 48;
+    changeMap_pos.y = BUTTONS_TOP_Y_PXL;
     ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_MAIN_MAP], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
 
     vector2_t changeStyle_pos;
@@ -44,23 +45,7 @@ static void createButtonGraphics(assetManager_t *am, Size screenSize, ButtonGrap
     ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_MAP_EASY], fontID, defaultColor, pointedColor, textFrameID, mapOption_pos);
     ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_MAP_NORMAL], fontID, defaultColor, pointedColor, textFrameID, mapOption_pos);
 
-    /*
-    STYLE
-    */
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_ICE], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_ICE_FAKE], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
-    
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_WOOD], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_WOOD_FAKE], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
-
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_STEEL], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_STEEL_FAKE], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
-
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_STONE], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_STONE_FAKE], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
-
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_RUBBER], fontID, defaultColor, pointedColor, textFrameID, changeMap_pos);
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_STYLE_RUBBER_FAKE], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
+    // przyciski okna wyboru stylu tworzy stylePicker
 }
 
 static void main_renderWindow(menu_settings_t *settings, renderer_t *renderer)
@@ -89,21 +74,6 @@ static void style_renderWindow(menu_settings_t *settings, renderer_t *renderer)
     SpriteID sprites[7] = {assets->floorID_1, assets->floorID_2, assets->floorID_3, assets->wallID_1, assets->wallID_2, assets->wallID_3, assets->holeID};
     uint8_t thresholds[7] = {20, 40, 60, 72, 84, 96, 100}; 
     ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
-    //ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_ICE], "Ice Style");
-    //ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_WOOD], "Wood Style");
-}
-
-static void style_drawSprites(renderer_t *renderer, ButtonGraphic *btnGrph, AssetsID assetsID)
-{
-    AssetsID currentAssetsID = assetManager_getCurrentAssetsID(renderer->am);
-    assetManager_setAssetsPack(renderer->am, assetsID);
-
-    const assetsPack_t *assets = assetManager_getAssetsPack(renderer->am);
-    SpriteID sprites[5] = {assets->floorID_1, assets->floorID_3, assets->wallID_1, assets->wallID_3, assets->holeID};
-
-    ui_drawSpritesInButtonGraphic(renderer, btnGrph, sprites, ARRAY_SIZE(sprites));
-
-    assetManager_setAssetsPack(renderer->am, currentAssetsID);  
 }
 
 
@@ -123,7 +93,7 @@ void menu_settings_init(menu_settings_t *settings, input_t *input, assetManager_
     {
         settings->map_option = MENU_SETTINGS_MAP_EASY;
     }
-    settings->style_option = MENU_SETTINGS_STYLE_ICE;
+    stylePicker_init(&settings->stylePicker, input, am, pm, BUTTONS_TOP_Y_PXL);
     settings->window = MENU_SETTINGS_WINDOW_MAIN;
     settings->option_wasRendered = false;
     settings->window_wasRendered = false;
@@ -170,6 +140,8 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                         settings->window_wasRendered = false;
                         settings->option_wasRendered = false;
                         settings->window = MENU_SETTINGS_WINDOW_STYLE;
+                        stylePicker_open(&settings->stylePicker);
+                        break;
                     }
                     if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_UP))
                     {
@@ -241,140 +213,12 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                 settings->window = MENU_SETTINGS_WINDOW_MAIN;
                 break;
             }
-            switch(settings->style_option)
+            if(stylePicker_update(&settings->stylePicker) == STYLE_PICKER_ACTION_NEW_STYLE)
             {
-                case MENU_SETTINGS_STYLE_ICE:
-                    if(button_wasPressed(button_confirm))
-                    {
-                        settings->window_wasRendered = false;
-                        settings->option_wasRendered = false;
-                        settings->buttonGraphics_wereCreated = false;
-
-                        assetManager_setAssetsPack(settings->am, ASSETS_ICE);
-                        
-                        physicsManager_setTilePhysics(settings->pm, PHYSICS_TILE_ICE);
-                        physicsManager_setBallPhysics(settings->pm, PHYSICS_BALL_ICE);
-
-                        return MENU_SETTINGS_ACTION_NEW_ASSETS;
-                    }
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
-                    {
-                        settings->style_option = MENU_SETTINGS_STYLE_RUBBER;
-                        settings->option_wasRendered = false;
-                    }
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
-                    {
-                        settings->style_option = MENU_SETTINGS_STYLE_WOOD;
-                        settings-> option_wasRendered = false;
-                    }
-                    break;
-
-                case MENU_SETTINGS_STYLE_WOOD:
-                    if(button_wasPressed(button_confirm))
-                    {
-                        settings->window_wasRendered = false;
-                        settings->option_wasRendered = false;
-                        settings->buttonGraphics_wereCreated = false;
-
-                        assetManager_setAssetsPack(settings->am, ASSETS_WOOD);
-
-                        physicsManager_setTilePhysics(settings->pm, PHYSICS_TILE_WOOD);
-                        physicsManager_setBallPhysics(settings->pm, PHYSICS_BALL_WOOD);
-
-                        return MENU_SETTINGS_ACTION_NEW_ASSETS;
-                    }
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
-                    {
-                        settings->style_option = MENU_SETTINGS_STYLE_ICE;
-                        settings->option_wasRendered = false;
-                    }
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
-                    {
-                        settings->style_option = MENU_SETTINGS_STYLE_STEEL;
-                        settings-> option_wasRendered = false;
-                    } 
-                    break;
-
-                case MENU_SETTINGS_STYLE_STEEL:
-                    if(button_wasPressed(button_confirm))
-                    {
-                        settings->window_wasRendered = false;
-                        settings->option_wasRendered = false;
-                        settings->buttonGraphics_wereCreated = false;
-
-                        assetManager_setAssetsPack(settings->am, ASSETS_STEEL);
-
-                        physicsManager_setTilePhysics(settings->pm, PHYSICS_TILE_STEEL);
-                        physicsManager_setBallPhysics(settings->pm, PHYSICS_BALL_STEEL);
-
-                        return MENU_SETTINGS_ACTION_NEW_ASSETS;
-                    }
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
-                    {
-                        settings->style_option = MENU_SETTINGS_STYLE_WOOD;
-                        settings->option_wasRendered = false;
-                    }
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
-                    {
-                        settings->style_option = MENU_SETTINGS_STYLE_STONE;
-                        settings-> option_wasRendered = false;
-                    } 
-                    break;
-
-                case MENU_SETTINGS_STYLE_STONE:
-                    if(button_wasPressed(button_confirm))
-                    {
-                        settings->window_wasRendered = false;
-                        settings->option_wasRendered = false;
-                        settings->buttonGraphics_wereCreated = false;
-
-                        assetManager_setAssetsPack(settings->am, ASSETS_STONE);
-
-                        physicsManager_setTilePhysics(settings->pm, PHYSICS_TILE_STONE);
-                        physicsManager_setBallPhysics(settings->pm, PHYSICS_BALL_STONE);
-
-                        return MENU_SETTINGS_ACTION_NEW_ASSETS;
-                    }
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
-                    {
-                        settings->style_option = MENU_SETTINGS_STYLE_STEEL;
-                        settings->option_wasRendered = false;
-                    }
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
-                    {
-                        settings->style_option = MENU_SETTINGS_STYLE_RUBBER;
-                        settings-> option_wasRendered = false;
-                    } 
-                    break;
-
-                case MENU_SETTINGS_STYLE_RUBBER:
-                    if(button_wasPressed(button_confirm))
-                    {
-                        settings->window_wasRendered = false;
-                        settings->option_wasRendered = false;
-                        settings->buttonGraphics_wereCreated = false;
-
-                        assetManager_setAssetsPack(settings->am, ASSETS_RUBBER);
-
-                        physicsManager_setTilePhysics(settings->pm, PHYSICS_TILE_RUBBER);
-                        physicsManager_setBallPhysics(settings->pm, PHYSICS_BALL_RUBBER);
-
-                        return MENU_SETTINGS_ACTION_NEW_ASSETS;
-                    }
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
-                    {
-                        settings->style_option = MENU_SETTINGS_STYLE_STONE;
-                        settings->option_wasRendered = false;
-                    }
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
-                    {
-                        settings->style_option = MENU_SETTINGS_STYLE_ICE;
-                        settings-> option_wasRendered = false;
-                    } 
-                    break;
-                
-                default:
-                    break;
+                settings->window_wasRendered = false;
+                settings->option_wasRendered = false;
+                settings->buttonGraphics_wereCreated = false;
+                return MENU_SETTINGS_ACTION_NEW_ASSETS;
             }
             break;
         default:
@@ -452,44 +296,20 @@ void menu_settingsRender(menu_settings_t *settings, renderer_t *renderer)
             if(!settings->window_wasRendered)
             {
                 style_renderWindow(settings, renderer);
+                stylePicker_requestRender(&settings->stylePicker);
                 settings->window_wasRendered = true;
             }
-            if(!settings->option_wasRendered)
-            {
-                switch(settings->style_option)
-                {
-                    case MENU_SETTINGS_STYLE_ICE:                        
-                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_ICE], "Ice");
-                        style_drawSprites(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_ICE_FAKE], ASSETS_ICE);
-                        break;
-
-                    case MENU_SETTINGS_STYLE_WOOD:                        
-                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_WOOD], "Wood");
-                        style_drawSprites(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_WOOD_FAKE], ASSETS_WOOD);
-                        break;
-
-                    case MENU_SETTINGS_STYLE_STEEL:
-                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_STEEL], "Steel");
-                        style_drawSprites(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_STEEL_FAKE], ASSETS_STEEL);
-                        break;
-
-                    case MENU_SETTINGS_STYLE_STONE:
-                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_STONE], "Stone");
-                        style_drawSprites(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_STONE_FAKE], ASSETS_STONE);
-                        break;
-
-                    case MENU_SETTINGS_STYLE_RUBBER:
-                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_RUBBER], "Rubber");
-                        style_drawSprites(renderer, &settings->buttonGraphics[MENU_SETTINGS_STYLE_RUBBER_FAKE], ASSETS_RUBBER);
-                        break;
-
-                    default:
-                        break;      
-                }
-                settings->option_wasRendered = true;
-            }
+            stylePicker_render(&settings->stylePicker, renderer);
             break;
         default:
             break;
     }
+}
+
+// wywolywane gdy styl zostal zmieniony poza ustawieniami (np. w menu pauzy)
+void menu_settings_onAssetsChanged(menu_settings_t *settings)
+{
+    settings->buttonGraphics_wereCreated = false;
+    settings->window_wasRendered = false;
+    settings->option_wasRendered = false;
 }

@@ -286,6 +286,7 @@ void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am, phy
     gameplay->input = input;
     gameplay->wasLaunched_render = false;
     gameplay->wasLaunched_update = false;
+    gameplay->background_wasGenerated = false;
 
     gameplay_setup(gameplay);
     gameplay_setBallAtStartingPosition(&gameplay->ball, gameplay->map);
@@ -296,6 +297,8 @@ void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am, phy
 void gameplay_start(gameplay_t *gameplay){
     gameplay_setup(gameplay);
     gameplay_setBallAtStartingPosition(&gameplay->ball, gameplay->map);
+    // nowa rozgrywka - nowe tlo
+    gameplay->background_wasGenerated = false;
 }
 
 gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms){
@@ -303,6 +306,11 @@ gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms){
         gameplay_start(gameplay);
         gameplay->wasLaunched_update = true;
         return GAMEPLAY_ACTION_NONE;
+    }
+
+    button_t *button_back = input_getButton(gameplay->input, BUTTON_BACK);
+    if(button_wasPressed(button_back)){
+        return GAMEPLAY_ACTION_PAUSE;
     }
     
     gameplayAction_t action = gameplay_moveBall(gameplay, deltaTime_ms);
@@ -313,22 +321,62 @@ gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms){
     return action;
 }
 
+// plansza: tlo + mapa. Tlo jest losowane tylko raz na rozgrywke, przy kolejnych rysowaniach jest odtwarzane.
+static void gameplay_renderBoard(gameplay_t *gameplay, renderer_t *renderer){
+    if(!gameplay->background_wasGenerated){
+        renderer_clear(renderer, ILI9341_WHITE);
+        TileID tiles[3] = {TILE_FLOOR_1, TILE_FLOOR_2, TILE_FLOOR_3};
+        uint8_t thresholds[3] = {33, 66, 100};
+        Size screenSize;
+        screenSize.width  = renderer->ili9341.width;
+        screenSize.height = renderer->ili9341.height;
+        gameplay->background_wasGenerated = background_generate(&gameplay->background, screenSize, gameplay->map->tileSize_pixels, tiles, thresholds, ARRAY_SIZE(tiles));
+    }
+    if(gameplay->background_wasGenerated){
+        renderer_drawBackground(renderer, &gameplay->background);
+    }
+    renderer_drawMap(renderer, gameplay->map);
+    gameplay->wasLaunched_render = true;
+}
+
+static void gameplay_renderBall(gameplay_t *gameplay, renderer_t *renderer){
+    imu_t *imu = input_getImu(gameplay->input);
+    orientation_t orient = imu_getOrientation_rad(imu);
+    gameplayRenderer_drawBall(renderer, gameplay->ball.id, &gameplay->ball.lightStyle, gameplay->ball.floatPosition, -orient.pitch,- orient.roll);
+}
+
 void gameplay_render(gameplay_t *gameplay, renderer_t *renderer){
     if(gameplay->wasLaunched_update){
         if(!gameplay->wasLaunched_render){
-            renderer_clear(renderer, ILI9341_WHITE);
-            const assetsPack_t *assets = assetManager_getAssetsPack(renderer->am); 
-            SpriteID sprites[3] = {assets->floorID_1, assets->floorID_2, assets->floorID_3};
-            uint8_t thresholds[3] = {33, 66, 100};
-            ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
-            renderer_drawMap(renderer, gameplay->map);
-            gameplay->wasLaunched_render = true;
+            gameplay_renderBoard(gameplay, renderer);
         }
         else{
-            imu_t *imu = input_getImu(gameplay->input);
-            orientation_t orient = imu_getOrientation_rad(imu);
-            //renderer_drawMovingObject(renderer, gameplay->ball.id, gameplay->map->id, gameplay->ball.position);
-            gameplayRenderer_drawBall(renderer, gameplay->ball.id, &gameplay->ball.lightStyle, gameplay->ball.floatPosition, -orient.pitch,- orient.roll);
+            gameplay_renderBall(gameplay, renderer);
         }
+    }
+}
+
+// wymusza narysowanie calej planszy (tla i mapy) przy nastepnym renderowaniu
+void gameplay_requestRedraw(gameplay_t *gameplay){
+    gameplay->wasLaunched_render = false;
+}
+
+// wczytuje aktualny styl (grafika kulki, fizyka) bez zmiany pozycji i predkosci kulki
+void gameplay_reloadSettings(gameplay_t *gameplay){
+    gameplay_setup(gameplay);
+    gameplay_requestRedraw(gameplay);
+}
+
+// przerwanie rozgrywki - kolejne wywolanie gameplay_update rozpocznie nowa gre
+void gameplay_exit(gameplay_t *gameplay){
+    gameplay->wasLaunched_update = false;
+    gameplay->wasLaunched_render = false;
+}
+
+// renderowanie podczas pauzy: plansza z kulka rysowana tylko wtedy, gdy trzeba ja odswiezyc
+void gameplay_renderPaused(gameplay_t *gameplay, renderer_t *renderer){
+    if(gameplay->wasLaunched_update && !gameplay->wasLaunched_render){
+        gameplay_renderBoard(gameplay, renderer);
+        gameplay_renderBall(gameplay, renderer);
     }
 }

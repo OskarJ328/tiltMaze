@@ -16,6 +16,7 @@ void game_init(game_t *game, input_t *input){
     menu_init(&game->menu, input, &game->am, &game->pm);
     gameplay_init(&game->gameplay, input, &game->am, &game->pm);
     gameOver_init(&game->gameOver, input, &game->am);
+    pauseMenu_init(&game->pauseMenu, input, &game->am, &game->pm);
     //renderer_drawMap(renderer, MAP_FANTASY);
 }
 
@@ -23,6 +24,7 @@ void game_update(game_t *game, uint32_t deltaTime_ms){
     gameplayAction_t gameplayAction;
     menuAction_t menuAction;
     gameOverAction_t gameOverAction;
+    pauseMenuAction_t pauseMenuAction;
 
     switch(game->state){
     case GAME_STATE_MENU:
@@ -35,6 +37,35 @@ void game_update(game_t *game, uint32_t deltaTime_ms){
         gameplayAction = gameplay_update(&game->gameplay, deltaTime_ms);
         if(gameplayAction == GAMEPLAY_ACTION_GAME_OVER){
             game->state = GAME_STATE_GAME_OVER;
+        }
+        else if(gameplayAction == GAMEPLAY_ACTION_PAUSE){
+            pauseMenu_open(&game->pauseMenu);
+            game->state = GAME_STATE_PAUSED;
+        }
+        break;
+    case GAME_STATE_PAUSED:
+        pauseMenuAction = pauseMenu_update(&game->pauseMenu);
+        switch(pauseMenuAction){
+        case PAUSE_MENU_ACTION_RESUME:
+            // plansza jest rysowana od nowa z zapisanego tla, wiec menu pauzy znika bez zmiany wygladu
+            gameplay_requestRedraw(&game->gameplay);
+            game->state = GAME_STATE_PLAYING;
+            break;
+        case PAUSE_MENU_ACTION_EXIT:
+            gameplay_exit(&game->gameplay);
+            game->state = GAME_STATE_MENU;
+            break;
+        case PAUSE_MENU_ACTION_REDRAW:
+            gameplay_requestRedraw(&game->gameplay);
+            break;
+        case PAUSE_MENU_ACTION_NEW_ASSETS:
+            // nowa fizyka i grafika kulki, kulka zostaje w miejscu
+            gameplay_reloadSettings(&game->gameplay);
+            // przyciski menu glownego maja ramki w starym stylu
+            menu_onAssetsChanged(&game->menu);
+            break;
+        default:
+            break;
         }
         break;
     case GAME_STATE_GAME_OVER:
@@ -55,6 +86,11 @@ void game_render(game_t *game){
         break;
     case GAME_STATE_PLAYING:
         gameplay_render(&game->gameplay, &game->renderer);
+        break;
+    case GAME_STATE_PAUSED:
+        // najpierw (w razie potrzeby) plansza, potem menu pauzy na wierzchu
+        gameplay_renderPaused(&game->gameplay, &game->renderer);
+        pauseMenu_render(&game->pauseMenu, &game->renderer);
         break;
     case GAME_STATE_GAME_OVER:
         gameOver_render(&game->gameOver, &game->renderer);

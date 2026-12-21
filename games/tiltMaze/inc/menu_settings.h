@@ -3,6 +3,7 @@
 #include "assetManager.h"
 #include "input.h"
 #include "physicsManager.h"
+#include "stylePicker.h"
 #include "ui.h"
 
 typedef enum
@@ -19,16 +20,7 @@ typedef enum
     MENU_SETTINGS_MAIN_STYLE,
     MENU_SETTINGS_MAP_EASY,
     MENU_SETTINGS_MAP_NORMAL,
-    MENU_SETTINGS_STYLE_ICE,
-    MENU_SETTINGS_STYLE_ICE_FAKE,
-    MENU_SETTINGS_STYLE_WOOD,
-    MENU_SETTINGS_STYLE_WOOD_FAKE,
-    MENU_SETTINGS_STYLE_STEEL,
-    MENU_SETTINGS_STYLE_STEEL_FAKE,
-    MENU_SETTINGS_STYLE_STONE,
-    MENU_SETTINGS_STYLE_STONE_FAKE,
-    MENU_SETTINGS_STYLE_RUBBER,
-    MENU_SETTINGS_STYLE_RUBBER_FAKE
+    MENU_SETTINGS_OPTIONS_COUNT
 
 }menu_settingsOption_t;
 
@@ -46,11 +38,12 @@ typedef struct
     assetManager_t *am;
     physicsManager_t *pm;
 
-    ButtonGraphic buttonGraphics[14];
-    
+    ButtonGraphic buttonGraphics[MENU_SETTINGS_OPTIONS_COUNT];
+
     menu_settingsOption_t main_option;
     menu_settingsOption_t map_option;
-    menu_settingsOption_t style_option;
+
+    stylePicker_t stylePicker;
 
     menu_settingsWindow_t window;
 
@@ -63,3 +56,4 @@ typedef struct
 void menu_settings_init(menu_settings_t *settings, input_t *input, assetManager_t *am, physicsManager_t *pm);
 menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings);
 void menu_settingsRender(menu_settings_t *settings, renderer_t *renderer);
+void menu_settings_onAssetsChanged(menu_settings_t *settings);

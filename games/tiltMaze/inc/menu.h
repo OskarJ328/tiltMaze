@@ -39,3 +39,4 @@ typedef struct{
 void menu_init(menu_t *menu, input_t *input, assetManager_t *am, physicsManager_t *pm);
 menuAction_t menu_update(menu_t *menu);
 void menu_render(menu_t *menu, renderer_t *renderer);
+void menu_onAssetsChanged(menu_t *menu);
