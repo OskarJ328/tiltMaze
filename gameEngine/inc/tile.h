@@ -10,6 +10,7 @@ typedef enum {
     TILE_FLOOR_2,
     TILE_FLOOR_3,
     TILE_HOLE,
+    TILE_GOAL,
     TILE_NULL
 }TileID;
 
@@ -17,6 +18,7 @@ typedef enum {
     TILE_TYPE_WALL,
     TILE_TYPE_FLOOR,
     TILE_TYPE_HOLE,
+    TILE_TYPE_GOAL,
     TILE_TYPE_NULL
 }TileType;
 

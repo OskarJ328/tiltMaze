@@ -14,6 +14,7 @@ static void assetsPack_changeTiles(assetManager_t *am, const assetsPack_t *asset
     am->tiles[TILE_FLOOR_2].spriteId = currentAssets->floorID_2;
     am->tiles[TILE_FLOOR_3].spriteId = currentAssets->floorID_3;
     am->tiles[TILE_HOLE].spriteId    = currentAssets->holeID;
+    am->tiles[TILE_GOAL].spriteId    = currentAssets->goalID;
 }
 
 

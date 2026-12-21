@@ -15,6 +15,7 @@ typedef struct
     SpriteID wallID_3;
 
     SpriteID holeID;
+    SpriteID goalID;
     
     SpriteID ballID;
 

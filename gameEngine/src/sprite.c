@@ -985,7 +985,7 @@ static const uint16_t rubber_textFrame_189x33_buffer[] =
     0X10C3, 0X10E3, 0X3984, 0X39A4, 0X39A4, 0X3184, 0X1904, 0X1904, 0X1904, 0X2124, 0X39C4, 0X39C4, 0X39A4, 0X2124, 0X18C4, 0X10C3, 0X10C3, 0X2943, 0X3163, 0X3163, 0X2943, 0X10C3, 0X10C3, 0X10C3, 0X2103, 0X3184, 0X3163, 0X2123, 0X1105};
 static const sprite_t rubber_textFrame_189x33 = {.data = rubber_textFrame_189x33_buffer, .size.width = 189, .size.height = 33};
 
-sprite_t sprites[45] = 
+sprite_t sprites[SPRITES_COUNT] = 
 {
     [SPRITE_ICE_WALL_1] = ice_wall1_16x16,
     [SPRITE_ICE_WALL_2] = ice_wall2_16x16,
@@ -994,6 +994,7 @@ sprite_t sprites[45] =
     [SPRITE_ICE_FLOOR_2] = ice_floor2_16x16,
     [SPRITE_ICE_FLOOR_3] = ice_floor3_16x16,
     [SPRITE_ICE_HOLE] = ice_hole_16x16,
+    [SPRITE_ICE_GOAL] = goal_16x16,
     [SPRITE_ICE_BALL] = ice_ball_12x12,
     [SPRITE_ICE_TEXTFRAME] = ice_textFrame_189x33,
 
@@ -1004,6 +1005,7 @@ sprite_t sprites[45] =
     [SPRITE_WOOD_FLOOR_2] = wood_floor2_16x16,
     [SPRITE_WOOD_FLOOR_3] = wood_floor3_16x16,
     [SPRITE_WOOD_HOLE] = wood_hole_16x16,
+    [SPRITE_WOOD_GOAL] = wood_goal_16x16,
     [SPRITE_WOOD_BALL] = wood_ball_12x12,
     [SPRITE_WOOD_TEXTFRAME] = wood_textFrame_189x33,
 
@@ -1014,6 +1016,7 @@ sprite_t sprites[45] =
     [SPRITE_STONE_FLOOR_2] = stone_floor2_16x16,
     [SPRITE_STONE_FLOOR_3] = stone_floor3_16x16,
     [SPRITE_STONE_HOLE] = stone_hole_16x16,
+    [SPRITE_STONE_GOAL] = stone_goal_16x16,
     [SPRITE_STONE_BALL] = stone_ball_12x12,
     [SPRITE_STONE_TEXTFRAME] = stone_textFrame_189x33,
 
@@ -1024,6 +1027,7 @@ sprite_t sprites[45] =
     [SPRITE_STEEL_FLOOR_2] = steel_floor2_16x16,
     [SPRITE_STEEL_FLOOR_3] = steel_floor3_16x16,
     [SPRITE_STEEL_HOLE] = steel_hole_16x16,
+    [SPRITE_STEEL_GOAL] = steel_goal_16x16,
     [SPRITE_STEEL_BALL] = steel_ball_12x12,
     [SPRITE_STEEL_TEXTFRAME] = steel_textFrame_191x33,
 
@@ -1034,6 +1038,7 @@ sprite_t sprites[45] =
     [SPRITE_RUBBER_FLOOR_2] = rubber_floor2_16x16,
     [SPRITE_RUBBER_FLOOR_3] = rubber_floor3_16x16,
     [SPRITE_RUBBER_HOLE] = rubber_hole_16x16,
+    [SPRITE_RUBBER_GOAL] = rubber_goal_16x16,
     [SPRITE_RUBBER_BALL] = rubber_ball_12x12,
     [SPRITE_RUBBER_TEXTFRAME] = rubber_textFrame_189x33
 };

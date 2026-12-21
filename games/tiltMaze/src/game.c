@@ -35,7 +35,8 @@ void game_update(game_t *game, uint32_t deltaTime_ms){
         break;
     case GAME_STATE_PLAYING:
         gameplayAction = gameplay_update(&game->gameplay, deltaTime_ms);
-        if(gameplayAction == GAMEPLAY_ACTION_GAME_OVER){
+        // TODO: osobny ekran zwyciestwa - na razie wygrana konczy sie tak samo jak wpadniecie do dziury
+        if(gameplayAction == GAMEPLAY_ACTION_GAME_OVER || gameplayAction == GAMEPLAY_ACTION_LEVEL_COMPLETED){
             game->state = GAME_STATE_GAME_OVER;
         }
         else if(gameplayAction == GAMEPLAY_ACTION_PAUSE){

@@ -11,6 +11,7 @@ typedef enum
     SPRITE_ICE_FLOOR_2,
     SPRITE_ICE_FLOOR_3,
     SPRITE_ICE_HOLE,
+    SPRITE_ICE_GOAL,
     SPRITE_ICE_BALL,
     SPRITE_ICE_TEXTFRAME,
 
@@ -21,6 +22,7 @@ typedef enum
     SPRITE_WOOD_FLOOR_2,
     SPRITE_WOOD_FLOOR_3,
     SPRITE_WOOD_HOLE,
+    SPRITE_WOOD_GOAL,
     SPRITE_WOOD_BALL,
     SPRITE_WOOD_TEXTFRAME,
 
@@ -31,6 +33,7 @@ typedef enum
     SPRITE_STONE_FLOOR_2,
     SPRITE_STONE_FLOOR_3,
     SPRITE_STONE_HOLE,
+    SPRITE_STONE_GOAL,
     SPRITE_STONE_BALL,
     SPRITE_STONE_TEXTFRAME,
 
@@ -41,6 +44,7 @@ typedef enum
     SPRITE_STEEL_FLOOR_2,
     SPRITE_STEEL_FLOOR_3,
     SPRITE_STEEL_HOLE,
+    SPRITE_STEEL_GOAL,
     SPRITE_STEEL_BALL,
     SPRITE_STEEL_TEXTFRAME,
 
@@ -51,9 +55,11 @@ typedef enum
     SPRITE_RUBBER_FLOOR_2,
     SPRITE_RUBBER_FLOOR_3,
     SPRITE_RUBBER_HOLE,
+    SPRITE_RUBBER_GOAL,
     SPRITE_RUBBER_BALL,
     SPRITE_RUBBER_TEXTFRAME,
-    
+
+    SPRITES_COUNT
 } SpriteID;
 
 typedef struct {
@@ -71,4 +77,4 @@ jeden bit danego elementu odpowiada jednej kolumnie spritea
 1 - pixel jest rysowany
 */
 
-extern sprite_t sprites[45];
+extern sprite_t sprites[SPRITES_COUNT];

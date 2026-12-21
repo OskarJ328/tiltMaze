@@ -145,13 +145,14 @@ static void gameplay_resolveBallCollision(gameplay_t *gameplay){
     }
 }
 
-static bool gameplay_isBallInHole(gameplay_t *gameplay){
+// typ kafelka, na ktorym znajduje sie srodek kulki
+static TileType gameplay_getBallTileType(gameplay_t *gameplay){
     TileID tileID = gameplay_getTileAtPixel(gameplay->map, gameplay->ball.floatPosition);
     const tile_t *tile = assetManager_getTile(gameplay->am, tileID);
-    if(tile->type == TILE_TYPE_HOLE){
-        return true;
+    if(tile == NULL){
+        return TILE_TYPE_NULL;
     }
-    return false;
+    return tile->type;
 }
 
 static void gameplay_updateBallPhysics(gameplay_t *gameplay, floatVector2_t gravAcc, float normalAcc, uint32_t deltaTime_ms){
@@ -247,8 +248,12 @@ static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTi
     gameplay_updateBallPhysics(gameplay, gravAcc, normalAcc, deltaTime_ms);
     gameplay_resolveBallCollision(gameplay);
 
-    if (gameplay_isBallInHole(gameplay)) {
+    TileType ballTileType = gameplay_getBallTileType(gameplay);
+    if (ballTileType == TILE_TYPE_HOLE) {
         return GAMEPLAY_ACTION_GAME_OVER;
+    }
+    if (ballTileType == TILE_TYPE_GOAL) {
+        return GAMEPLAY_ACTION_LEVEL_COMPLETED;
     }
 
     return GAMEPLAY_ACTION_NONE;
@@ -314,7 +319,8 @@ gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms){
     }
     
     gameplayAction_t action = gameplay_moveBall(gameplay, deltaTime_ms);
-    if(action == GAMEPLAY_ACTION_GAME_OVER){
+    // koniec rozgrywki - kolejne wywolanie rozpocznie nowa gre
+    if(action == GAMEPLAY_ACTION_GAME_OVER || action == GAMEPLAY_ACTION_LEVEL_COMPLETED){
         gameplay->wasLaunched_render = false;
         gameplay->wasLaunched_update = false;
     }
