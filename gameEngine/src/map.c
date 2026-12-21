@@ -5,8 +5,12 @@ void map_CountOffset(map_t *map, uint16_t screenWidth, uint16_t screenHeight){
     map->offset.y = (screenHeight - map->size_tiles.height * map->tileSize_pixels.height) / 2;
 }
 
+/*
+Mapy uporzadkowane od najlatwiejszej. Kazda ma 10x10 kafelkow 16x16 px.
+Nazewnictwo: levelN_buffer (kafelki), levelN (mapa), MAP_LEVEL_N (id), "Level N" (nazwa w menu).
+*/
 
-static const TileID fantasyMap10x10_buffer[] =
+static const TileID level1_buffer[] =
 {
     TILE_WALL_1,  TILE_WALL_2, TILE_WALL_3, TILE_WALL_1,  TILE_WALL_2, TILE_WALL_3, TILE_WALL_1,  TILE_WALL_2, TILE_WALL_3, TILE_WALL_1,
     TILE_WALL_2,TILE_HOLE,   TILE_FLOOR_1,  TILE_FLOOR_2,TILE_FLOOR_3,TILE_WALL_3,TILE_FLOOR_1,  TILE_FLOOR_2,TILE_FLOOR_3,TILE_WALL_2,
@@ -19,9 +23,9 @@ static const TileID fantasyMap10x10_buffer[] =
     TILE_WALL_3,TILE_WALL_1,  TILE_FLOOR_2,TILE_FLOOR_3,TILE_FLOOR_1,  TILE_FLOOR_2,TILE_FLOOR_3,TILE_WALL_2,TILE_GOAL,TILE_WALL_1,
     TILE_WALL_2,TILE_WALL_3,TILE_WALL_1,  TILE_WALL_2,TILE_WALL_3,TILE_WALL_1,  TILE_WALL_2,TILE_WALL_3,TILE_WALL_1,  TILE_WALL_2
 };
-static const map_t fantasyMap10x10 = {.size_tiles.width = 10, .size_tiles.height = 10, .tileSize_pixels.width = 16, .tileSize_pixels.height = 16, .tileIds = fantasyMap10x10_buffer, .startingTile.x = 2, .startingTile.y = 2, .id = MAP_FANTASY_1};
+static const map_t level1 = {.size_tiles.width = 10, .size_tiles.height = 10, .tileSize_pixels.width = 16, .tileSize_pixels.height = 16, .tileIds = level1_buffer, .startingTile.x = 2, .startingTile.y = 2, .id = MAP_LEVEL_1};
 
-static const TileID fantasyMap_2_10x10_buffer[] =
+static const TileID level2_buffer[] =
 {
 TILE_WALL_1,TILE_WALL_1,TILE_WALL_1,TILE_WALL_3,TILE_WALL_1,TILE_WALL_3,TILE_WALL_1,TILE_WALL_1,TILE_WALL_1,TILE_WALL_1,
 TILE_WALL_1,TILE_FLOOR_2,TILE_FLOOR_1,TILE_FLOOR_1,TILE_FLOOR_3,TILE_WALL_1,TILE_WALL_1,TILE_WALL_1,TILE_FLOOR_1,TILE_WALL_1,
@@ -34,10 +38,97 @@ TILE_WALL_1,TILE_FLOOR_1,TILE_FLOOR_1,TILE_FLOOR_2,TILE_FLOOR_1,TILE_HOLE,TILE_F
 TILE_WALL_3,TILE_WALL_1,TILE_FLOOR_2,TILE_WALL_3,TILE_FLOOR_1,TILE_FLOOR_1,TILE_FLOOR_2,TILE_FLOOR_1,TILE_GOAL,TILE_WALL_2,
 TILE_WALL_1,TILE_WALL_2,TILE_WALL_1,TILE_WALL_2,TILE_WALL_3,TILE_WALL_1,TILE_WALL_2,TILE_WALL_3,TILE_WALL_1,TILE_WALL_3
 };
-static const map_t fantasyMap_2_10x10 = {.size_tiles.width = 10, .size_tiles.height = 10, .tileSize_pixels.width = 16, .tileSize_pixels.height = 16, .tileIds = fantasyMap_2_10x10_buffer, .startingTile.x = 1, .startingTile.y = 1, .id = MAP_FANTASY_2};
+static const map_t level2 = {.size_tiles.width = 10, .size_tiles.height = 10, .tileSize_pixels.width = 16, .tileSize_pixels.height = 16, .tileIds = level2_buffer, .startingTile.x = 1, .startingTile.y = 1, .id = MAP_LEVEL_2};
 
-map_t maps[2] = 
+/*
+    ##########
+    #S...#...#
+    #.##.#.#.#
+    #.#O...#.#
+    #.#.####.#
+    #...#O...#
+    ###.#.##.#
+    #O..#..#.#
+    #.#...#OG#
+    ##########
+    # sciana, . podloga, O dziura, S start, G meta
+*/
+static const TileID level3_buffer[] =
 {
-    [MAP_FANTASY_1] = fantasyMap10x10,
-    [MAP_FANTASY_2] = fantasyMap_2_10x10
+    TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1,
+    TILE_WALL_3 , TILE_FLOOR_1, TILE_FLOOR_3, TILE_FLOOR_2, TILE_FLOOR_1, TILE_WALL_2 , TILE_FLOOR_2, TILE_FLOOR_1, TILE_FLOOR_3, TILE_WALL_3,
+    TILE_WALL_2 , TILE_FLOOR_2, TILE_WALL_1 , TILE_WALL_2 , TILE_FLOOR_2, TILE_WALL_1 , TILE_FLOOR_3, TILE_WALL_3 , TILE_FLOOR_1, TILE_WALL_2,
+    TILE_WALL_1 , TILE_FLOOR_3, TILE_WALL_3 , TILE_HOLE   , TILE_FLOOR_3, TILE_FLOOR_2, TILE_FLOOR_1, TILE_WALL_2 , TILE_FLOOR_2, TILE_WALL_1,
+    TILE_WALL_3 , TILE_FLOOR_1, TILE_WALL_2 , TILE_FLOOR_2, TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1 , TILE_FLOOR_3, TILE_WALL_3,
+    TILE_WALL_2 , TILE_FLOOR_2, TILE_FLOOR_1, TILE_FLOOR_3, TILE_WALL_3 , TILE_HOLE   , TILE_FLOOR_3, TILE_FLOOR_2, TILE_FLOOR_1, TILE_WALL_2,
+    TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_FLOOR_1, TILE_WALL_2 , TILE_FLOOR_2, TILE_WALL_1 , TILE_WALL_2 , TILE_FLOOR_2, TILE_WALL_1,
+    TILE_WALL_3 , TILE_HOLE   , TILE_FLOOR_3, TILE_FLOOR_2, TILE_WALL_1 , TILE_FLOOR_3, TILE_FLOOR_2, TILE_WALL_1 , TILE_FLOOR_3, TILE_WALL_3,
+    TILE_WALL_2 , TILE_FLOOR_2, TILE_WALL_1 , TILE_FLOOR_3, TILE_FLOOR_2, TILE_FLOOR_1, TILE_WALL_2 , TILE_HOLE   , TILE_GOAL   , TILE_WALL_2,
+    TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1
+};
+static const map_t level3 = {.size_tiles.width = 10, .size_tiles.height = 10, .tileSize_pixels.width = 16, .tileSize_pixels.height = 16, .tileIds = level3_buffer, .startingTile.x = 1, .startingTile.y = 1, .id = MAP_LEVEL_3};
+
+/*
+    ##########
+    #S.O#....#
+    #..##..#.#
+    #O.O#.O#.#
+    #...#..#.#
+    ##.O#.##.#
+    #..##.#O.#
+    #.O...#..#
+    #...#..OG#
+    ##########
+    # sciana, . podloga, O dziura, S start, G meta
+*/
+static const TileID level4_buffer[] =
+{
+    TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1,
+    TILE_WALL_3 , TILE_FLOOR_1, TILE_FLOOR_3, TILE_HOLE   , TILE_WALL_1 , TILE_FLOOR_3, TILE_FLOOR_2, TILE_FLOOR_1, TILE_FLOOR_3, TILE_WALL_3,
+    TILE_WALL_2 , TILE_FLOOR_2, TILE_FLOOR_1, TILE_WALL_2 , TILE_WALL_3 , TILE_FLOOR_1, TILE_FLOOR_3, TILE_WALL_3 , TILE_FLOOR_1, TILE_WALL_2,
+    TILE_WALL_1 , TILE_HOLE   , TILE_FLOOR_2, TILE_HOLE   , TILE_WALL_2 , TILE_FLOOR_2, TILE_HOLE   , TILE_WALL_2 , TILE_FLOOR_2, TILE_WALL_1,
+    TILE_WALL_3 , TILE_FLOOR_1, TILE_FLOOR_3, TILE_FLOOR_2, TILE_WALL_1 , TILE_FLOOR_3, TILE_FLOOR_2, TILE_WALL_1 , TILE_FLOOR_3, TILE_WALL_3,
+    TILE_WALL_2 , TILE_WALL_3 , TILE_FLOOR_1, TILE_HOLE   , TILE_WALL_3 , TILE_FLOOR_1, TILE_WALL_2 , TILE_WALL_3 , TILE_FLOOR_1, TILE_WALL_2,
+    TILE_WALL_1 , TILE_FLOOR_3, TILE_FLOOR_2, TILE_WALL_1 , TILE_WALL_2 , TILE_FLOOR_2, TILE_WALL_1 , TILE_HOLE   , TILE_FLOOR_2, TILE_WALL_1,
+    TILE_WALL_3 , TILE_FLOOR_1, TILE_HOLE   , TILE_FLOOR_2, TILE_FLOOR_1, TILE_FLOOR_3, TILE_WALL_3 , TILE_FLOOR_1, TILE_FLOOR_3, TILE_WALL_3,
+    TILE_WALL_2 , TILE_FLOOR_2, TILE_FLOOR_1, TILE_FLOOR_3, TILE_WALL_3 , TILE_FLOOR_1, TILE_FLOOR_3, TILE_HOLE   , TILE_GOAL   , TILE_WALL_2,
+    TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1
+};
+static const map_t level4 = {.size_tiles.width = 10, .size_tiles.height = 10, .tileSize_pixels.width = 16, .tileSize_pixels.height = 16, .tileIds = level4_buffer, .startingTile.x = 1, .startingTile.y = 1, .id = MAP_LEVEL_4};
+
+/*
+    ##########
+    #S.#...O.#
+    #..#O....#
+    #.O#..#O.#
+    #..#.O#..#
+    #O.#..#.O#
+    #..#O.#..#
+    #.O...#O.#
+    #...O.#.G#
+    ##########
+    # sciana, . podloga, O dziura, S start, G meta
+*/
+static const TileID level5_buffer[] =
+{
+    TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1,
+    TILE_WALL_3 , TILE_FLOOR_1, TILE_FLOOR_3, TILE_WALL_3 , TILE_FLOOR_1, TILE_FLOOR_3, TILE_FLOOR_2, TILE_HOLE   , TILE_FLOOR_3, TILE_WALL_3,
+    TILE_WALL_2 , TILE_FLOOR_2, TILE_FLOOR_1, TILE_WALL_2 , TILE_HOLE   , TILE_FLOOR_1, TILE_FLOOR_3, TILE_FLOOR_2, TILE_FLOOR_1, TILE_WALL_2,
+    TILE_WALL_1 , TILE_FLOOR_3, TILE_HOLE   , TILE_WALL_1 , TILE_FLOOR_3, TILE_FLOOR_2, TILE_WALL_1 , TILE_HOLE   , TILE_FLOOR_2, TILE_WALL_1,
+    TILE_WALL_3 , TILE_FLOOR_1, TILE_FLOOR_3, TILE_WALL_3 , TILE_FLOOR_1, TILE_HOLE   , TILE_WALL_3 , TILE_FLOOR_1, TILE_FLOOR_3, TILE_WALL_3,
+    TILE_WALL_2 , TILE_HOLE   , TILE_FLOOR_1, TILE_WALL_2 , TILE_FLOOR_2, TILE_FLOOR_1, TILE_WALL_2 , TILE_FLOOR_2, TILE_HOLE   , TILE_WALL_2,
+    TILE_WALL_1 , TILE_FLOOR_3, TILE_FLOOR_2, TILE_WALL_1 , TILE_HOLE   , TILE_FLOOR_2, TILE_WALL_1 , TILE_FLOOR_3, TILE_FLOOR_2, TILE_WALL_1,
+    TILE_WALL_3 , TILE_FLOOR_1, TILE_HOLE   , TILE_FLOOR_2, TILE_FLOOR_1, TILE_FLOOR_3, TILE_WALL_3 , TILE_HOLE   , TILE_FLOOR_3, TILE_WALL_3,
+    TILE_WALL_2 , TILE_FLOOR_2, TILE_FLOOR_1, TILE_FLOOR_3, TILE_HOLE   , TILE_FLOOR_1, TILE_WALL_2 , TILE_FLOOR_2, TILE_GOAL   , TILE_WALL_2,
+    TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1 , TILE_WALL_2 , TILE_WALL_3 , TILE_WALL_1
+};
+static const map_t level5 = {.size_tiles.width = 10, .size_tiles.height = 10, .tileSize_pixels.width = 16, .tileSize_pixels.height = 16, .tileIds = level5_buffer, .startingTile.x = 1, .startingTile.y = 1, .id = MAP_LEVEL_5};
+
+map_t maps[MAPS_COUNT] =
+{
+    [MAP_LEVEL_1] = level1,
+    [MAP_LEVEL_2] = level2,
+    [MAP_LEVEL_3] = level3,
+    [MAP_LEVEL_4] = level4,
+    [MAP_LEVEL_5] = level5
 };

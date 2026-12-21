@@ -18,7 +18,6 @@ void game_init(game_t *game, input_t *input){
     gameplay_init(&game->gameplay, input, &game->am, &game->pm);
     gameOver_init(&game->gameOver, input, &game->am, &game->pm);
     pauseMenu_init(&game->pauseMenu, input, &game->am, &game->pm);
-    //renderer_drawMap(renderer, MAP_FANTASY);
 }
 
 void game_update(game_t *game, uint32_t deltaTime_ms){

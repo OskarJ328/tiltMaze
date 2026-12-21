@@ -13,8 +13,11 @@ typedef struct
 // kolejnosc w tablicy = kolejnosc przelaczania joystickiem
 static const mapOption_t mapOptions[] =
 {
-    {"Easy",   MAP_FANTASY_1},
-    {"Normal", MAP_FANTASY_2}
+    {"Level 1", MAP_LEVEL_1},
+    {"Level 2", MAP_LEVEL_2},
+    {"Level 3", MAP_LEVEL_3},
+    {"Level 4", MAP_LEVEL_4},
+    {"Level 5", MAP_LEVEL_5}
 };
 
 static void createButtonGraphics(mapPicker_t *picker, uint16_t screenWidth)

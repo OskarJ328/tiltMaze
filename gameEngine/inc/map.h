@@ -4,10 +4,12 @@
 #include "tile.h"
 
 typedef enum {
-    MAP_FANTASY_1,
-    MAP_FANTASY_2,
-    MAP_SCI_FI,
-    MAP_GOTH
+    MAP_LEVEL_1,
+    MAP_LEVEL_2,
+    MAP_LEVEL_3,
+    MAP_LEVEL_4,
+    MAP_LEVEL_5,
+    MAPS_COUNT
 }MapID;
 
 typedef struct {
@@ -21,4 +23,4 @@ typedef struct {
 
 void map_CountOffset(map_t *map, uint16_t screenWidth, uint16_t screenHeight);
 
-extern map_t maps[2]; 
+extern map_t maps[MAPS_COUNT]; 

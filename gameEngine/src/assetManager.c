@@ -32,7 +32,7 @@ void assetManager_init(assetManager_t *am)
 
     am->maps            = maps;
     am->mapCount        = ARRAY_SIZE(maps);
-    am->currentMap      = MAP_FANTASY_2;
+    am->currentMap      = MAP_LEVEL_1;
 
     am->assetsPacks       = assetsPacks;
     am->assetsPacksCount  = ARRAY_SIZE(assetsPacks);
