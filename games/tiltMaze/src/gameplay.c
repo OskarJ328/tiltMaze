@@ -292,6 +292,7 @@ void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am, phy
     gameplay->wasLaunched_render = false;
     gameplay->wasLaunched_update = false;
     gameplay->background_wasGenerated = false;
+    gameplay->playTime_ms = 0;
 
     gameplay_setup(gameplay);
     gameplay_setBallAtStartingPosition(&gameplay->ball, gameplay->map);
@@ -302,6 +303,7 @@ void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am, phy
 void gameplay_start(gameplay_t *gameplay){
     gameplay_setup(gameplay);
     gameplay_setBallAtStartingPosition(&gameplay->ball, gameplay->map);
+    gameplay->playTime_ms = 0;
     // nowa rozgrywka - nowe tlo
     gameplay->background_wasGenerated = false;
 }
@@ -312,6 +314,8 @@ gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms){
         gameplay->wasLaunched_update = true;
         return GAMEPLAY_ACTION_NONE;
     }
+
+    gameplay->playTime_ms += deltaTime_ms;
 
     button_t *button_back = input_getButton(gameplay->input, BUTTON_BACK);
     if(button_wasPressed(button_back)){
@@ -369,10 +373,15 @@ void gameplay_reloadSettings(gameplay_t *gameplay){
     gameplay_requestRedraw(gameplay);
 }
 
+uint32_t gameplay_getPlayTime_ms(gameplay_t *gameplay){
+    return gameplay->playTime_ms;
+}
+
 // rozpoczyna rozgrywke od nowa na aktualnej mapie i w aktualnym stylu, zachowujac wylosowane tlo
 void gameplay_restart(gameplay_t *gameplay){
     gameplay_setup(gameplay);
     gameplay_setBallAtStartingPosition(&gameplay->ball, gameplay->map);
+    gameplay->playTime_ms = 0;
     gameplay_requestRedraw(gameplay);
 }
 

@@ -9,7 +9,7 @@
 
 static ButtonGraphic newGame_buttonGraphic;
 static ButtonGraphic settings_buttonGraphic;
-static ButtonGraphic info_buttonGraphic;
+static ButtonGraphic statistics_buttonGraphic;
 
 /*
 LETTER_NUMBER = NUMBER OF LETTERS FROM LONGEST BUTTON GRAPHIC
@@ -39,13 +39,13 @@ static void menu_createButtonGraphics(assetManager_t *am, Size screenSize){
     settings_pos.y = newGame_pos.y + btnGrphs_size.height + SPACE_BETWEEN_BUTTON_GRAPHICS_PXL;
     ui_createButtonGraphic(&settings_buttonGraphic, fontID, defaultColor, pointedColor, textFrameID, settings_pos);
 
-    vector2_t info_pos;
-    info_pos.x = settings_pos.x;
-    info_pos.y = settings_pos.y + btnGrphs_size.height + SPACE_BETWEEN_BUTTON_GRAPHICS_PXL;
-    ui_createButtonGraphic(&info_buttonGraphic, fontID, defaultColor, pointedColor, textFrameID, info_pos);
+    vector2_t statistics_pos;
+    statistics_pos.x = settings_pos.x;
+    statistics_pos.y = settings_pos.y + btnGrphs_size.height + SPACE_BETWEEN_BUTTON_GRAPHICS_PXL;
+    ui_createButtonGraphic(&statistics_buttonGraphic, fontID, defaultColor, pointedColor, textFrameID, statistics_pos);
 }
 
-void menu_init(menu_t *menu, input_t *input, assetManager_t *am, physicsManager_t *pm){
+void menu_init(menu_t *menu, input_t *input, assetManager_t *am, physicsManager_t *pm, const statistics_t *stats){
     menu->input = input;
     menu->am = am;
     menu->pm = pm;
@@ -58,11 +58,11 @@ void menu_init(menu_t *menu, input_t *input, assetManager_t *am, physicsManager_
     menu->buttonGraphics_wereCreated = false;
 
     menu_settings_init(&menu->settings, input, am, pm);
+    menu_statistics_init(&menu->statistics, input, am, stats);
 }
 
 menuAction_t menu_update(menu_t *menu){
     button_t *button_confirm    = input_getButton(menu->input, BUTTON_CONFIRM);
-    button_t *button_back       = input_getButton(menu->input, BUTTON_BACK);
     joystick_t *joystick        = input_getJoystick(menu->input, LEFT_ANALOG);
 
     switch (menu->window){
@@ -76,7 +76,7 @@ menuAction_t menu_update(menu_t *menu){
             }
             if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_UP)){
                 menu->option_wasRendered = false;
-                menu->mainOption = MENU_MAIN_INFO;
+                menu->mainOption = MENU_MAIN_STATISTICS;
             }
             else if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_DOWN)){
                 menu->option_wasRendered = false;
@@ -84,11 +84,12 @@ menuAction_t menu_update(menu_t *menu){
             }
             break;
 
-        case MENU_MAIN_INFO:
+        case MENU_MAIN_STATISTICS:
             if(button_wasPressed(button_confirm)){
                 menu->window_wasRendered = false;
                 menu->option_wasRendered = false;
-                menu->window = MENU_WINDOW_INFO;
+                menu->window = MENU_WINDOW_STATISTICS;
+                menu_statistics_open(&menu->statistics);
                 break;
             }
             if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_UP)){
@@ -113,7 +114,7 @@ menuAction_t menu_update(menu_t *menu){
             }
             else if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_DOWN)){
                 menu->option_wasRendered = false;
-                menu->mainOption = MENU_MAIN_INFO;
+                menu->mainOption = MENU_MAIN_STATISTICS;
             }
             break;
         default:
@@ -132,11 +133,12 @@ menuAction_t menu_update(menu_t *menu){
         else if(menu_settingsAction == MENU_SETTINGS_ACTION_NEW_ASSETS)
         {
             menu->buttonGraphics_wereCreated = false;
+            menu_statistics_onAssetsChanged(&menu->statistics);
         }
         break;
     }
-    case MENU_WINDOW_INFO:
-        if(button_wasPressed(button_back)){
+    case MENU_WINDOW_STATISTICS:
+        if(menu_statisticsUpdate(&menu->statistics) == MENU_STATISTICS_ACTION_BACK){
             menu->window_wasRendered = false;
             menu->option_wasRendered = false;
             menu->window = MENU_WINDOW_MAIN;
@@ -171,7 +173,7 @@ static void menu_renderMainWindow(menu_t *menu, renderer_t *renderer){
     ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
     ui_drawButton(renderer, &newGame_buttonGraphic, "New Game");
     ui_drawButton(renderer, &settings_buttonGraphic, "Settings");
-    ui_drawButton(renderer, &info_buttonGraphic, "Info");
+    ui_drawButton(renderer, &statistics_buttonGraphic, "Statistics");
 
 }
 
@@ -181,14 +183,9 @@ void menu_onAssetsChanged(menu_t *menu){
     menu->window_wasRendered = false;
     menu->option_wasRendered = false;
     menu_settings_onAssetsChanged(&menu->settings);
+    menu_statistics_onAssetsChanged(&menu->statistics);
 }
 
-static void menu_renderInfoWindow(renderer_t *renderer){
-    renderer_clear(renderer, ILI9341_WHITE);
-    vector2_t position = {80,80};
-
-    renderer_drawText(renderer, FONT_GOTH, "Usmiechnij sie\ni zabij mnie!", position, ILI9341_RED);
-}
 
 
 
@@ -197,7 +194,7 @@ TILT MAZE
 
 NEW GAME
 SETTINGS
-INFO
+STATISTICS
 
 */
 
@@ -212,22 +209,22 @@ void menu_render(menu_t *menu, renderer_t *renderer){
         if(!menu->option_wasRendered){
             switch(menu->mainOption){
             case MENU_MAIN_NEW_GAME:
-                ui_unpointAtButton(renderer, &info_buttonGraphic);
+                ui_unpointAtButton(renderer, &statistics_buttonGraphic);
                 ui_unpointAtButton(renderer, &settings_buttonGraphic);
                 ui_pointAtButton(renderer, &newGame_buttonGraphic);
                 //ui_clearButtonPointer(renderer, btnGrph_info);
                 //ui_drawButtonPointer(renderer, btnGrph_newGame);
                 break;
-            case MENU_MAIN_INFO:
+            case MENU_MAIN_STATISTICS:
                 ui_unpointAtButton(renderer, &newGame_buttonGraphic);
                 ui_unpointAtButton(renderer, &settings_buttonGraphic);
-                ui_pointAtButton(renderer, &info_buttonGraphic);
+                ui_pointAtButton(renderer, &statistics_buttonGraphic);
                 //ui_clearButtonPointer(renderer, btnGrph_newGame);
                 //ui_drawButtonPointer(renderer, btnGrph_info);
                 break;
             case MENU_MAIN_SETTINGS:
                 ui_unpointAtButton(renderer, &newGame_buttonGraphic);
-                ui_unpointAtButton(renderer, &info_buttonGraphic);
+                ui_unpointAtButton(renderer, &statistics_buttonGraphic);
                 ui_pointAtButton(renderer, &settings_buttonGraphic);
                 break;
             default:
@@ -240,11 +237,8 @@ void menu_render(menu_t *menu, renderer_t *renderer){
     case MENU_WINDOW_SETTINGS:
         menu_settingsRender(&menu->settings, renderer);        
         break;
-    case MENU_WINDOW_INFO:
-        if(!menu->window_wasRendered){
-            menu_renderInfoWindow(renderer);
-            menu->window_wasRendered = true;
-        }
+    case MENU_WINDOW_STATISTICS:
+        menu_statisticsRender(&menu->statistics, renderer);
         break;
     default:
         break;

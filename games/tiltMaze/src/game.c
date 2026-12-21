@@ -13,7 +13,8 @@ void game_init(game_t *game, input_t *input){
     physicsManager_init(&game->pm);
     renderer_init(&game->renderer, &game->am, ILI9341_WHITE);
     
-    menu_init(&game->menu, input, &game->am, &game->pm);
+    statistics_init(&game->stats);
+    menu_init(&game->menu, input, &game->am, &game->pm, &game->stats);
     gameplay_init(&game->gameplay, input, &game->am, &game->pm);
     gameOver_init(&game->gameOver, input, &game->am, &game->pm);
     pauseMenu_init(&game->pauseMenu, input, &game->am, &game->pm);
@@ -35,6 +36,13 @@ void game_update(game_t *game, uint32_t deltaTime_ms){
         break;
     case GAME_STATE_PLAYING:
         gameplayAction = gameplay_update(&game->gameplay, deltaTime_ms);
+        if(gameplayAction == GAMEPLAY_ACTION_LEVEL_COMPLETED){
+            statistics_recordWin(&game->stats, gameplay_getPlayTime_ms(&game->gameplay));
+        }
+        else if(gameplayAction == GAMEPLAY_ACTION_GAME_OVER){
+            statistics_recordLoss(&game->stats);
+        }
+
         if(gameplayAction == GAMEPLAY_ACTION_GAME_OVER || gameplayAction == GAMEPLAY_ACTION_LEVEL_COMPLETED){
             // menu konca gry pojawia sie na planszy, z komunikatem zaleznym od wyniku
             gameOver_open(&game->gameOver, gameplayAction == GAMEPLAY_ACTION_LEVEL_COMPLETED);
@@ -54,6 +62,8 @@ void game_update(game_t *game, uint32_t deltaTime_ms){
             game->state = GAME_STATE_PLAYING;
             break;
         case PAUSE_MENU_ACTION_EXIT:
+            // przerwana rozgrywka liczy sie do wszystkich rozgrywek, ale nie jako porazka
+            statistics_recordAbandoned(&game->stats);
             gameplay_exit(&game->gameplay);
             game->state = GAME_STATE_MENU;
             break;

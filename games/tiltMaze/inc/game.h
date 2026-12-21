@@ -5,6 +5,7 @@
 #include "menu.h"
 #include "pauseMenu.h"
 #include "physicsManager.h"
+#include "statistics.h"
 
 
 
@@ -32,6 +33,7 @@ typedef struct{
     renderer_t renderer;
     assetManager_t am;
     physicsManager_t pm;
+    statistics_t stats;
 }game_t;
 
 void game_init(game_t *game, input_t *input);
