@@ -63,7 +63,6 @@ uint32_t previousTime = 0;
 
 uint16_t last50fps[20];
 uint16_t fpsIdx = 0;
-uint32_t lastFpsTime = 0;
 
 orientation_t orient;
 uint32_t uartCounter;
@@ -121,6 +120,9 @@ int main(void)
   my_uart_init(&debugUart, &huart2);
   input_init(&input);
   game_init(&game, &input);
+
+  // inicjalizacja (m.in. kalibracja zyroskopu) trwa kilka sekund - pierwsza klatka nie moze dostac tego czasu jako deltaTime
+  previousTime = HAL_GetTick();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -128,25 +130,17 @@ int main(void)
   while (1)
   {
     currentTime = HAL_GetTick();
-    if(currentTime - previousTime > LOOP_PERIOD_MS){
-      //my_uart_printf(&debugUart, "lp=%d\n", currentTime - previousTime);
-      previousTime = HAL_GetTick();
-      
-      input_update(&input, LOOP_PERIOD_MS);
-      game_update(&game, LOOP_PERIOD_MS);
+    // rzeczywisty czas od poczatku poprzedniej klatki - klatka moze trwac dluzej niz LOOP_PERIOD_MS
+    uint32_t deltaTime_ms = currentTime - previousTime;
+    if(deltaTime_ms >= LOOP_PERIOD_MS){
+      previousTime = currentTime;
+
+      input_update(&input, deltaTime_ms);
+      game_update(&game, deltaTime_ms);
       game_render(&game);
 
-      lastFpsTime = HAL_GetTick();
-      uint16_t fps;
-      if(lastFpsTime == previousTime){
-        fps = 999;
-      }
-      else{
-        fps = 1000 / (lastFpsTime - previousTime);
-        if(fps > 999){
-          fps = 999;
-        }
-      }
+      // fps liczone z odstepu miedzy poczatkami kolejnych klatek
+      uint16_t fps = 1000 / deltaTime_ms;
       last50fps[fpsIdx] = fps;
       
       if(fpsIdx == ARRAY_SIZE(last50fps) - 1){

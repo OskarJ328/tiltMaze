@@ -114,7 +114,15 @@ void menu_settings_init(menu_settings_t *settings, input_t *input, assetManager_
     settings->pm = pm;
 
     settings->main_option = MENU_SETTINGS_MAIN_MAP;
-    settings->map_option = MENU_SETTINGS_MAP_EASY;
+    // opcja wyswietlana w menu musi odpowiadac mapie ustawionej w assetManagerze
+    if(assetManager_getCurrentMap(am)->id == MAP_FANTASY_2)
+    {
+        settings->map_option = MENU_SETTINGS_MAP_NORMAL;
+    }
+    else
+    {
+        settings->map_option = MENU_SETTINGS_MAP_EASY;
+    }
     settings->style_option = MENU_SETTINGS_STYLE_ICE;
     settings->window = MENU_SETTINGS_WINDOW_MAIN;
     settings->option_wasRendered = false;

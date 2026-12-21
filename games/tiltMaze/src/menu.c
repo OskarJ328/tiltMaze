@@ -105,6 +105,7 @@ menuAction_t menu_update(menu_t *menu){
                 menu->window_wasRendered = false;
                 menu->option_wasRendered = false;
                 menu->window = MENU_WINDOW_SETTINGS;
+                break;
             }
             if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_UP)){
                 menu->option_wasRendered = false;
@@ -121,7 +122,8 @@ menuAction_t menu_update(menu_t *menu){
         }
         break;
     case MENU_WINDOW_SETTINGS:
-    menu_settingsAction_t menu_settingsAction = menu_settingsUpdate(&menu->settings);
+    {
+        menu_settingsAction_t menu_settingsAction = menu_settingsUpdate(&menu->settings);
         if(menu_settingsAction == MENU_SETTINGS_ACTION_BACK){
             menu->window_wasRendered = false;
             menu->option_wasRendered = false;
@@ -132,6 +134,7 @@ menuAction_t menu_update(menu_t *menu){
             menu->buttonGraphics_wereCreated = false;
         }
         break;
+    }
     case MENU_WINDOW_INFO:
         if(button_wasPressed(button_back)){
             menu->window_wasRendered = false;

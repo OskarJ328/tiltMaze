@@ -91,7 +91,7 @@ static void gameplay_resolveBallCollision(gameplay_t *gameplay){
                 continue;
             }
             uint16_t tileIdx = y * gameplay->map->size_tiles.width + x;
-            TileType tileID = gameplay->map->tileIds[tileIdx];
+            TileID tileID = gameplay->map->tileIds[tileIdx];
             const tile_t *tile = assetManager_getTile(gameplay->am, tileID);
             
             if(tile->type != TILE_TYPE_WALL){

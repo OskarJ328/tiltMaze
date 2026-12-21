@@ -1,3 +1,5 @@
+#pragma once
+
 #include "basicTypes.h"
 #include "fonts.h"
 #include "sprite.h"
