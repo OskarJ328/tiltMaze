@@ -15,7 +15,7 @@ void game_init(game_t *game, input_t *input){
     
     menu_init(&game->menu, input, &game->am, &game->pm);
     gameplay_init(&game->gameplay, input, &game->am, &game->pm);
-    gameOver_init(&game->gameOver, input, &game->am);
+    gameOver_init(&game->gameOver, input, &game->am, &game->pm);
     pauseMenu_init(&game->pauseMenu, input, &game->am, &game->pm);
     //renderer_drawMap(renderer, MAP_FANTASY);
 }
@@ -35,8 +35,9 @@ void game_update(game_t *game, uint32_t deltaTime_ms){
         break;
     case GAME_STATE_PLAYING:
         gameplayAction = gameplay_update(&game->gameplay, deltaTime_ms);
-        // TODO: osobny ekran zwyciestwa - na razie wygrana konczy sie tak samo jak wpadniecie do dziury
         if(gameplayAction == GAMEPLAY_ACTION_GAME_OVER || gameplayAction == GAMEPLAY_ACTION_LEVEL_COMPLETED){
+            // menu konca gry pojawia sie na planszy, z komunikatem zaleznym od wyniku
+            gameOver_open(&game->gameOver, gameplayAction == GAMEPLAY_ACTION_LEVEL_COMPLETED);
             game->state = GAME_STATE_GAME_OVER;
         }
         else if(gameplayAction == GAMEPLAY_ACTION_PAUSE){
@@ -71,8 +72,29 @@ void game_update(game_t *game, uint32_t deltaTime_ms){
         break;
     case GAME_STATE_GAME_OVER:
         gameOverAction = gameOver_update(&game->gameOver);
-        if(gameOverAction == GAME_OVER_ACTION_RESUME){
+        switch(gameOverAction){
+        case GAME_OVER_ACTION_NEW_GAME:
+            // gameplay_update rozpocznie nowa rozgrywke na wybranej mapie i w wybranym stylu
+            gameplay_exit(&game->gameplay);
+            game->state = GAME_STATE_PLAYING;
+            break;
+        case GAME_OVER_ACTION_MAIN_MENU:
+            gameplay_exit(&game->gameplay);
             game->state = GAME_STATE_MENU;
+            break;
+        case GAME_OVER_ACTION_REDRAW:
+            gameplay_requestRedraw(&game->gameplay);
+            break;
+        case GAME_OVER_ACTION_NEW_ASSETS:
+            gameplay_reloadSettings(&game->gameplay);
+            menu_onAssetsChanged(&game->menu);
+            break;
+        case GAME_OVER_ACTION_NEW_MAP:
+            // plansza w tle pokazuje nowa mape z kulka na pozycji startowej
+            gameplay_restart(&game->gameplay);
+            break;
+        default:
+            break;
         }
         break;
     default:
@@ -90,10 +112,11 @@ void game_render(game_t *game){
         break;
     case GAME_STATE_PAUSED:
         // najpierw (w razie potrzeby) plansza, potem menu pauzy na wierzchu
-        gameplay_renderPaused(&game->gameplay, &game->renderer);
+        gameplay_renderFrozen(&game->gameplay, &game->renderer);
         pauseMenu_render(&game->pauseMenu, &game->renderer);
         break;
     case GAME_STATE_GAME_OVER:
+        gameplay_renderFrozen(&game->gameplay, &game->renderer);
         gameOver_render(&game->gameOver, &game->renderer);
         break;
     default:

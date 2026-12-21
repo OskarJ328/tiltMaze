@@ -42,8 +42,9 @@ void gameplay_start(gameplay_t *gameplay);
 gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms);
 void gameplay_render(gameplay_t *gameplay, renderer_t *renderer);
 
-// obsluga pauzy
+// obsluga pauzy i menu konca gry
 void gameplay_requestRedraw(gameplay_t *gameplay);
 void gameplay_reloadSettings(gameplay_t *gameplay);
+void gameplay_restart(gameplay_t *gameplay);
 void gameplay_exit(gameplay_t *gameplay);
-void gameplay_renderPaused(gameplay_t *gameplay, renderer_t *renderer);
+void gameplay_renderFrozen(gameplay_t *gameplay, renderer_t *renderer);

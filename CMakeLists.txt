@@ -62,6 +62,7 @@ add_executable(${CMAKE_PROJECT_NAME}
     games/tiltMaze/src/gameplayRenderer.c
     games/tiltMaze/src/menu_settings.c
     games/tiltMaze/src/stylePicker.c
+    games/tiltMaze/src/mapPicker.c
 )
 
 # Add STM32CubeMX generated sources

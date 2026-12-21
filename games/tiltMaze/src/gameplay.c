@@ -318,13 +318,9 @@ gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms){
         return GAMEPLAY_ACTION_PAUSE;
     }
     
-    gameplayAction_t action = gameplay_moveBall(gameplay, deltaTime_ms);
-    // koniec rozgrywki - kolejne wywolanie rozpocznie nowa gre
-    if(action == GAMEPLAY_ACTION_GAME_OVER || action == GAMEPLAY_ACTION_LEVEL_COMPLETED){
-        gameplay->wasLaunched_render = false;
-        gameplay->wasLaunched_update = false;
-    }
-    return action;
+    // po zakonczeniu rozgrywki (GAME_OVER / LEVEL_COMPLETED) plansza zostaje narysowana pod menu konca gry,
+    // a nowa gre rozpoczyna dopiero gameplay_exit
+    return gameplay_moveBall(gameplay, deltaTime_ms);
 }
 
 // plansza: tlo + mapa. Tlo jest losowane tylko raz na rozgrywke, przy kolejnych rysowaniach jest odtwarzane.
@@ -373,14 +369,21 @@ void gameplay_reloadSettings(gameplay_t *gameplay){
     gameplay_requestRedraw(gameplay);
 }
 
-// przerwanie rozgrywki - kolejne wywolanie gameplay_update rozpocznie nowa gre
+// rozpoczyna rozgrywke od nowa na aktualnej mapie i w aktualnym stylu, zachowujac wylosowane tlo
+void gameplay_restart(gameplay_t *gameplay){
+    gameplay_setup(gameplay);
+    gameplay_setBallAtStartingPosition(&gameplay->ball, gameplay->map);
+    gameplay_requestRedraw(gameplay);
+}
+
+// przerwanie / zakonczenie rozgrywki - kolejne wywolanie gameplay_update rozpocznie nowa gre
 void gameplay_exit(gameplay_t *gameplay){
     gameplay->wasLaunched_update = false;
     gameplay->wasLaunched_render = false;
 }
 
-// renderowanie podczas pauzy: plansza z kulka rysowana tylko wtedy, gdy trzeba ja odswiezyc
-void gameplay_renderPaused(gameplay_t *gameplay, renderer_t *renderer){
+// renderowanie gdy rozgrywka stoi (pauza, menu konca gry): plansza z kulka rysowana tylko wtedy, gdy trzeba ja odswiezyc
+void gameplay_renderFrozen(gameplay_t *gameplay, renderer_t *renderer){
     if(gameplay->wasLaunched_update && !gameplay->wasLaunched_render){
         gameplay_renderBoard(gameplay, renderer);
         gameplay_renderBall(gameplay, renderer);

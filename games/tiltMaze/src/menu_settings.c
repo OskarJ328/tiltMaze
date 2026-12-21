@@ -3,11 +3,10 @@
 
 #define JOYSTICK_UP 80.0f
 #define JOYSTICK_DOWN -80.0f
-#define JOYSTICK_LEFT -80.0f
-#define JOYSTICK_RIGHT 80.0f
 
 #define SPACE_BETWEEN_BUTTON_GRAPHICS_PXL 10
 #define BUTTONS_TOP_Y_PXL 48
+#define MAP_BUTTON_TOP_Y_PXL 0
 
 static void createButtonGraphics(assetManager_t *am, Size screenSize, ButtonGraphic *btnGrphs)
 {   
@@ -36,16 +35,7 @@ static void createButtonGraphics(assetManager_t *am, Size screenSize, ButtonGrap
     changeStyle_pos.y = changeMap_pos.y + btnGrphs_size.height + SPACE_BETWEEN_BUTTON_GRAPHICS_PXL;
     ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_MAIN_STYLE], fontID, defaultColor, pointedColor, textFrameID, changeStyle_pos);
 
-    /*
-    MAP
-    */
-    vector2_t mapOption_pos;
-    mapOption_pos.x = changeMap_pos.x;
-    mapOption_pos.y = 0;
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_MAP_EASY], fontID, defaultColor, pointedColor, textFrameID, mapOption_pos);
-    ui_createButtonGraphic(&btnGrphs[MENU_SETTINGS_MAP_NORMAL], fontID, defaultColor, pointedColor, textFrameID, mapOption_pos);
-
-    // przyciski okna wyboru stylu tworzy stylePicker
+    // przyciski okien wyboru mapy i stylu tworza mapPicker i stylePicker
 }
 
 static void main_renderWindow(menu_settings_t *settings, renderer_t *renderer)
@@ -64,8 +54,6 @@ static void map_renderWindow(menu_settings_t *settings, renderer_t *renderer)
     SpriteID sprites[7] = {assets->floorID_1, assets->floorID_2, assets->floorID_3, assets->wallID_1, assets->wallID_2, assets->wallID_3, assets->holeID};
     uint8_t thresholds[7] = {20, 40, 60, 72, 84, 96, 100}; 
     ui_drawScreenBackground(renderer, sprites, ARRAY_SIZE(sprites), thresholds, ARRAY_SIZE(thresholds));
-    //ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAP_EASY], "Easy Map");
-    //ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAP_NORMAL], "Normal Map");
 }
 
 static void style_renderWindow(menu_settings_t *settings, renderer_t *renderer)
@@ -84,15 +72,7 @@ void menu_settings_init(menu_settings_t *settings, input_t *input, assetManager_
     settings->pm = pm;
 
     settings->main_option = MENU_SETTINGS_MAIN_MAP;
-    // opcja wyswietlana w menu musi odpowiadac mapie ustawionej w assetManagerze
-    if(assetManager_getCurrentMap(am)->id == MAP_FANTASY_2)
-    {
-        settings->map_option = MENU_SETTINGS_MAP_NORMAL;
-    }
-    else
-    {
-        settings->map_option = MENU_SETTINGS_MAP_EASY;
-    }
+    mapPicker_init(&settings->mapPicker, input, am, MAP_BUTTON_TOP_Y_PXL);
     stylePicker_init(&settings->stylePicker, input, am, pm, BUTTONS_TOP_Y_PXL);
     settings->window = MENU_SETTINGS_WINDOW_MAIN;
     settings->option_wasRendered = false;
@@ -122,6 +102,9 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                         settings->window_wasRendered = false;
                         settings->option_wasRendered = false;
                         settings->window = MENU_SETTINGS_WINDOW_MAP;
+                        // mapPicker pokazuje aktualna mape (mogla zostac zmieniona np. w menu konca gry)
+                        mapPicker_open(&settings->mapPicker);
+                        break;
                     }
                     if(joystick_hasCrossedThreshold_y(joystick, JOYSTICK_UP))
                     {
@@ -166,44 +149,7 @@ menu_settingsAction_t menu_settingsUpdate(menu_settings_t *settings){
                 settings->window = MENU_SETTINGS_WINDOW_MAIN;
                 break;
             }
-            switch(settings->map_option)
-            {
-                case MENU_SETTINGS_MAP_EASY:
-                    
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
-                    {
-                        settings->map_option = MENU_SETTINGS_MAP_NORMAL;
-                        assetManager_setMap(settings->am, MAP_FANTASY_2);
-                        settings->option_wasRendered = false;
-                    }
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
-                    {
-                        settings->map_option = MENU_SETTINGS_MAP_NORMAL;
-                        assetManager_setMap(settings->am, MAP_FANTASY_2);
-                        settings-> option_wasRendered = false;
-                    }
-                    break;
-
-                case MENU_SETTINGS_MAP_NORMAL:
-
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_LEFT))
-                    {
-                        settings->map_option = MENU_SETTINGS_MAP_EASY;
-                        assetManager_setMap(settings->am, MAP_FANTASY_1);
-                        settings->option_wasRendered = false;
-                    }
-                    if(joystick_hasCrossedThreshold_x(joystick, JOYSTICK_RIGHT))
-                    {
-                        settings->map_option = MENU_SETTINGS_MAP_EASY;
-                        assetManager_setMap(settings->am, MAP_FANTASY_1);
-                        settings-> option_wasRendered = false;
-                    } 
-                    break;
-
-                default:
-                    break;
-            }
-
+            mapPicker_update(&settings->mapPicker);
             break;
         case MENU_SETTINGS_WINDOW_STYLE:
             if(button_wasPressed(button_back))
@@ -269,28 +215,10 @@ void menu_settingsRender(menu_settings_t *settings, renderer_t *renderer)
             if(!settings->window_wasRendered)
             {
                 map_renderWindow(settings, renderer);
+                mapPicker_requestRender(&settings->mapPicker);
                 settings->window_wasRendered = true;
             }
-            if(!settings->option_wasRendered)
-            {
-                map_t *map = assetManager_getCurrentMap(renderer->am); 
-                switch(settings->map_option)
-                {
-                    case MENU_SETTINGS_MAP_EASY:
-                        map_renderWindow(settings, renderer);
-                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAP_EASY],   "Easy");
-                        renderer_drawMap(renderer, map);    
-                        break;
-                    case MENU_SETTINGS_MAP_NORMAL:
-                        map_renderWindow(settings, renderer);
-                        ui_drawButton(renderer, &settings->buttonGraphics[MENU_SETTINGS_MAP_NORMAL], "Normal");
-                        renderer_drawMap(renderer, map);   
-                        break;
-                    default:
-                        break;
-                }
-                settings->option_wasRendered = true;
-            }
+            mapPicker_render(&settings->mapPicker, renderer);
             break;
         case MENU_SETTINGS_WINDOW_STYLE:
             if(!settings->window_wasRendered)

@@ -2,6 +2,7 @@
 
 #include "assetManager.h"
 #include "input.h"
+#include "mapPicker.h"
 #include "physicsManager.h"
 #include "stylePicker.h"
 #include "ui.h"
@@ -18,8 +19,6 @@ typedef enum
 {
     MENU_SETTINGS_MAIN_MAP,
     MENU_SETTINGS_MAIN_STYLE,
-    MENU_SETTINGS_MAP_EASY,
-    MENU_SETTINGS_MAP_NORMAL,
     MENU_SETTINGS_OPTIONS_COUNT
 
 }menu_settingsOption_t;
@@ -41,8 +40,8 @@ typedef struct
     ButtonGraphic buttonGraphics[MENU_SETTINGS_OPTIONS_COUNT];
 
     menu_settingsOption_t main_option;
-    menu_settingsOption_t map_option;
 
+    mapPicker_t mapPicker;
     stylePicker_t stylePicker;
 
     menu_settingsWindow_t window;
