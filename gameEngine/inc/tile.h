@@ -27,6 +27,7 @@ typedef struct
     float muStatic;
     float muRolling;
     float viscousDamping;
+    float wallHardness;  // mnoznik obrazen kulki przy uderzeniu w sciane z tego materialu
 
 }tilePhysics_t;
 

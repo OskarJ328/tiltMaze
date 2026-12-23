@@ -1,6 +1,4 @@
 #include "physicsManager.h"
-#include "ball.h"
-#include "tile.h"
 #include "utils.h"
 
 static const ballPhysics_t ballPhysics[5] = 
@@ -10,35 +8,40 @@ static const ballPhysics_t ballPhysics[5] =
         .dampingFactor  = 0.65f,
         .frictionFactor = 0.30f,
         .inertiaFactor  = 5.0f / 7.0f,
-        .restitution    = 0.40f
+        .restitution    = 0.40f,
+        .durability     = 60.0f
     },
     [PHYSICS_BALL_WOOD] = 
     {
         .dampingFactor  = 1.35f,
         .frictionFactor = 1.15f,
         .inertiaFactor  = 5.0f / 7.0f,
-        .restitution    = 0.45f
+        .restitution    = 0.45f,
+        .durability     = 100.0f
     },
     [PHYSICS_BALL_STEEL] = 
     {
         .dampingFactor  = 1.00f,
         .frictionFactor = 1.00f,
         .inertiaFactor  = 5.0f / 7.0f,
-        .restitution    = 0.55f
+        .restitution    = 0.55f,
+        .durability     = 150.0f
     },
     [PHYSICS_BALL_STONE] = 
     {
         .dampingFactor  = 0.85f,
         .frictionFactor = 1.30f,
         .inertiaFactor  = 5.0f / 7.0f,
-        .restitution    = 0.25f
+        .restitution    = 0.25f,
+        .durability     = 80.0f
     },
     [PHYSICS_BALL_RUBBER] = 
     {
         .dampingFactor  = 1.25f,
         .frictionFactor = 1.75f,
         .inertiaFactor  = 5.0f / 7.0f,
-        .restitution    = 0.85f
+        .restitution    = 0.85f,
+        .durability     = 150.0f
     }
 };
 
@@ -48,31 +51,36 @@ static const tilePhysics_t tilePhysics[5] =
     {
         .muRolling      = 0.004f,
         .muStatic       = 0.012f,
-        .viscousDamping = 0.15f
+        .viscousDamping = 0.15f,
+        .wallHardness   = 1.20f
     },
     [PHYSICS_TILE_WOOD] = 
     {
         .muRolling      = 0.025f,
         .muStatic       = 0.060f,
-        .viscousDamping = 0.85f
+        .viscousDamping = 0.85f,
+        .wallHardness   = 1.00f
     },
     [PHYSICS_TILE_STEEL] = 
     {
         .muRolling      = 0.012f,
         .muStatic       = 0.035f,
-        .viscousDamping = 0.45f
+        .viscousDamping = 0.45f,
+        .wallHardness   = 1.25f
     },
     [PHYSICS_TILE_STONE] = 
     {
         .muRolling      = 0.040f,
         .muStatic       = 0.090f,
-        .viscousDamping = 1.20f
+        .viscousDamping = 1.20f,
+        .wallHardness   = 1.10f
     },
     [PHYSICS_TILE_RUBBER] = 
     {
         .muRolling      = 0.085f,
         .muStatic       = 0.150f,
-        .viscousDamping = 2.10f
+        .viscousDamping = 2.10f,
+        .wallHardness   = 0.50f
     }
 };
 
@@ -81,6 +89,9 @@ static void physicsManager_changeTilePhysics(tile_t *tiles, tilePhysics_t tilePh
     tiles[TILE_FLOOR_1].physics = tilePhysics;
     tiles[TILE_FLOOR_2].physics = tilePhysics;
     tiles[TILE_FLOOR_3].physics = tilePhysics;
+    tiles[TILE_WALL_1].physics  = tilePhysics;
+    tiles[TILE_WALL_2].physics  = tilePhysics;
+    tiles[TILE_WALL_3].physics  = tilePhysics;
 }
 
 static const ballLightStyle_t ballLightStyles[5] = 

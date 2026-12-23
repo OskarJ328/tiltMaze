@@ -5,6 +5,10 @@
 #define PIXELS_PER_METER           45.0f
 #define STOP_SPEED_THRESHOLD       0.5f          // Próg prędkości [px/s], poniżej którego kulka staje
 
+#define IMPACT_DAMAGE_THRESHOLD    40.0f  // [px/s] predkosc, ponizej ktorej uderzenie nie szkodzi
+#define IMPACT_REFERENCE_SPEED     200.0f  // [px/s] predkosc odniesienia
+#define IMPACT_REFERENCE_DAMAGE    20.0f  // obrazenia przy predkosci odniesienia i twardosci 1.0
+
 #include "gameplay.h"
 #include "ui.h"
 #include "utils.h"
@@ -62,6 +66,24 @@ static void gameplay_setBallPosition(ball_t *ball, floatVector2_t position){
     ball->floatPosition.y = clampf(position.y, (float)ball->movementBounds.position.y, (float)ball->movementBounds.size.height);
     ball->position.x = floatToInt(ball->floatPosition.x);
     ball->position.y = floatToInt(ball->floatPosition.y); 
+}
+
+// impactSpeed - predkosc kulki prostopadla do sciany w chwili uderzenia [px/s], zawsze dodatnia
+// wallHardness - twardosc sciany, w ktora uderzyla kulka (tile->physics.wallHardness)
+static void gameplay_applyImpactDamage(gameplay_t *gameplay, float impactSpeed, float wallHardness){
+    if(impactSpeed <= IMPACT_DAMAGE_THRESHOLD){
+        return;
+    }
+
+    float relativeSpeed = (impactSpeed - IMPACT_DAMAGE_THRESHOLD) / (IMPACT_REFERENCE_SPEED - IMPACT_DAMAGE_THRESHOLD);
+    float damage = wallHardness * IMPACT_REFERENCE_DAMAGE * relativeSpeed * relativeSpeed;
+
+    gameplay->ball.durability = fmaxf(0.0f, gameplay->ball.durability - damage);
+}
+
+static void gameplay_resetDurability(gameplay_t *gameplay){
+    gameplay->renderedDurabilityFill_px = -1;
+    gameplay->ball.durability = gameplay->ball.physics.durability;
 }
 
 static void gameplay_resolveBallCollision(gameplay_t *gameplay){
@@ -135,6 +157,8 @@ static void gameplay_resolveBallCollision(gameplay_t *gameplay){
 
                 float normalVelocity = gameplay->ball.velocity.x * normalVec.x + gameplay->ball.velocity.y * normalVec.y;
                 if(normalVelocity < 0.0f){
+                    gameplay_applyImpactDamage(gameplay, -normalVelocity, tile->physics.wallHardness);
+
                     floatVector2_t newBallVelocity = gameplay->ball.velocity;
                     newBallVelocity.x -= (1.0f + gameplay->ball.physics.restitution) * normalVelocity * normalVec.x;
                     newBallVelocity.y -= (1.0f + gameplay->ball.physics.restitution) * normalVelocity * normalVec.y;
@@ -248,6 +272,10 @@ static gameplayAction_t gameplay_moveBall(gameplay_t *gameplay, uint32_t deltaTi
     gameplay_updateBallPhysics(gameplay, gravAcc, normalAcc, deltaTime_ms);
     gameplay_resolveBallCollision(gameplay);
 
+    if(gameplay->ball.durability == 0){
+        return GAMEPLAY_ACTION_GAME_OVER;
+    }
+
     TileType ballTileType = gameplay_getBallTileType(gameplay);
     if (ballTileType == TILE_TYPE_HOLE) {
         return GAMEPLAY_ACTION_GAME_OVER;
@@ -293,9 +321,12 @@ void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am, phy
     gameplay->wasLaunched_update = false;
     gameplay->background_wasGenerated = false;
     gameplay->playTime_ms = 0;
+    gameplay->playTime_pos.x = 0;
+    gameplay->playTime_pos.y = 0;
 
     gameplay_setup(gameplay);
     gameplay_setBallAtStartingPosition(&gameplay->ball, gameplay->map);
+    gameplay_resetDurability(gameplay);
 }
 
 
@@ -303,6 +334,7 @@ void gameplay_init(gameplay_t *gameplay, input_t *input, assetManager_t *am, phy
 void gameplay_start(gameplay_t *gameplay){
     gameplay_setup(gameplay);
     gameplay_setBallAtStartingPosition(&gameplay->ball, gameplay->map);
+    gameplay_resetDurability(gameplay);
     gameplay->playTime_ms = 0;
     // nowa rozgrywka - nowe tlo
     gameplay->background_wasGenerated = false;
@@ -327,6 +359,35 @@ gameplayAction_t gameplay_update(gameplay_t *gameplay, uint32_t deltaTime_ms){
     return gameplay_moveBall(gameplay, deltaTime_ms);
 }
 
+// drawBorder = true  - rysowanie razem z plansza: ramka i wypelnienie zawsze
+// drawBorder = false - w trakcie gry: tylko wypelnienie i tylko gdy zmienila sie jego wysokosc
+static void gameplay_renderDurabilityBar(gameplay_t *gameplay, renderer_t *renderer, bool drawBorder){
+    float fraction = gameplay->ball.durability / gameplay->ball.physics.durability;
+    int16_t durabilityBarFill = gameplayRenderer_getDurabilityBarFill_px(gameplay->map, fraction);
+    
+    if(durabilityBarFill == gameplay->renderedDurabilityFill_px && !drawBorder){
+        return;
+    }
+
+    gameplayRenderer_drawDurabilityBar(renderer, gameplay->map, fraction, drawBorder);
+    
+    gameplay->renderedDurabilityFill_px = durabilityBarFill;
+}
+
+// force = true  - rysowanie razem z plansza: tlo zamalowalo stary tekst, wiec czas rysowany zawsze
+// force = false - w trakcie gry: tylko gdy zmienila sie wyswietlana sekunda
+static void gameplay_renderPlayTime(gameplay_t *gameplay, renderer_t *renderer, bool force){
+    uint32_t playTime_s = gameplay->playTime_ms / 1000;
+
+    if(playTime_s == gameplay->renderedPlayTime_s && !force){
+        return;
+    }
+
+    gameplayRenderer_drawPlayTime(renderer, &gameplay->background, gameplay->playTime_pos, gameplay->playTime_ms);
+
+    gameplay->renderedPlayTime_s = playTime_s;
+}
+
 // plansza: tlo + mapa. Tlo jest losowane tylko raz na rozgrywke, przy kolejnych rysowaniach jest odtwarzane.
 static void gameplay_renderBoard(gameplay_t *gameplay, renderer_t *renderer){
     if(!gameplay->background_wasGenerated){
@@ -342,6 +403,8 @@ static void gameplay_renderBoard(gameplay_t *gameplay, renderer_t *renderer){
         renderer_drawBackground(renderer, &gameplay->background);
     }
     renderer_drawMap(renderer, gameplay->map);
+    gameplay_renderDurabilityBar(gameplay, renderer, true);
+    gameplay_renderPlayTime(gameplay, renderer, true);
     gameplay->wasLaunched_render = true;
 }
 
@@ -358,6 +421,8 @@ void gameplay_render(gameplay_t *gameplay, renderer_t *renderer){
         }
         else{
             gameplay_renderBall(gameplay, renderer);
+            gameplay_renderDurabilityBar(gameplay, renderer, false);
+            gameplay_renderPlayTime(gameplay, renderer, false);
         }
     }
 }
@@ -369,7 +434,11 @@ void gameplay_requestRedraw(gameplay_t *gameplay){
 
 // wczytuje aktualny styl (grafika kulki, fizyka) bez zmiany pozycji i predkosci kulki
 void gameplay_reloadSettings(gameplay_t *gameplay){
+    float fraction = gameplay->ball.durability / gameplay->ball.physics.durability;
+
     gameplay_setup(gameplay);
+    gameplay->ball.durability = gameplay->ball.physics.durability * fraction;
+
     gameplay_requestRedraw(gameplay);
 }
 
@@ -381,6 +450,7 @@ uint32_t gameplay_getPlayTime_ms(gameplay_t *gameplay){
 void gameplay_restart(gameplay_t *gameplay){
     gameplay_setup(gameplay);
     gameplay_setBallAtStartingPosition(&gameplay->ball, gameplay->map);
+    gameplay_resetDurability(gameplay);
     gameplay->playTime_ms = 0;
     gameplay_requestRedraw(gameplay);
 }
@@ -393,8 +463,14 @@ void gameplay_exit(gameplay_t *gameplay){
 
 // renderowanie gdy rozgrywka stoi (pauza, menu konca gry): plansza z kulka rysowana tylko wtedy, gdy trzeba ja odswiezyc
 void gameplay_renderFrozen(gameplay_t *gameplay, renderer_t *renderer){
-    if(gameplay->wasLaunched_update && !gameplay->wasLaunched_render){
+    if(!gameplay->wasLaunched_update){
+        return;
+    }
+    if(!gameplay->wasLaunched_render){
         gameplay_renderBoard(gameplay, renderer);
         gameplay_renderBall(gameplay, renderer);
+    }
+    else{
+        gameplay_renderDurabilityBar(gameplay, renderer, false);
     }
 }

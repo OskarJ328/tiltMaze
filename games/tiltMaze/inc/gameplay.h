@@ -1,10 +1,13 @@
 #pragma once
 
-#include "assetManager.h"
-#include "background.h"
+
+
+
 #include "input.h"
 #include "gameplayRenderer.h"
 #include "ball.h"
+#include "background.h"
+#include "assetManager.h"
 #include "physicsManager.h"
 
 typedef enum{
@@ -30,8 +33,12 @@ typedef struct{
     assetManager_t *am;
     physicsManager_t *pm;
 
+    int16_t renderedDurabilityFill_px;
+
     // czas trwania rozgrywki - naliczany tylko w gameplay_update, wiec nie obejmuje pauzy
     uint32_t playTime_ms;
+    vector2_t playTime_pos;
+    uint32_t renderedPlayTime_s;
 
     bool wasLaunched_update;
     bool wasLaunched_render;

@@ -2,7 +2,11 @@
 #include "utils.h"
 
 #include <math.h>
+#include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
 
 #define MAX_TILES 16
 #define MAX_TILE_SIZE_PXL 16
@@ -397,4 +401,233 @@ void gameplayRenderer_drawBall(renderer_t *renderer, SpriteID ballSpriteID, cons
         .Height = finalSpriteSize_pxl.height
     };
     ILI9341_drawImage(&renderer->ili9341, map->offset.x + finalSpriteOffset_pxl.x, map->offset.y + finalSpriteOffset_pxl.y, &finalSpriteImage);
+}
+
+
+#define DURABILITY_BAR_WIDTH_PXL    10
+#define DURABILITY_BAR_BORDER_PXL   2
+#define DURABILITY_BAR_OFFSET       20
+#define DURABILITY_BAR_EMPTY_COLOR  0x2104      // ciemnoszary
+
+// polozenie i rozmiar calego paska (z ramka) na ekranie
+static rectangle_t durabilityBar_getOuterRect(const map_t *map)
+{
+    rectangle_t rect = {0};
+
+    Size size;
+    size.width = DURABILITY_BAR_WIDTH_PXL;
+    size.height = map->size_tiles.height * map->tileSize_pixels.height;
+    
+    vector2_t position;
+    position.x = map->offset.x - DURABILITY_BAR_OFFSET - size.width;
+    position.y = map->offset.y;
+
+    rect.size = size;
+    rect.position = position;
+
+    return rect;
+}
+
+// wysokosc wnetrza paska (bez ramki)
+static int16_t durabilityBar_getInnerHeight_px(const map_t *map)
+{
+    int16_t height = map->size_tiles.height * map->tileSize_pixels.height - 2 * DURABILITY_BAR_BORDER_PXL;
+
+    return height;
+}
+
+static rectangle_t durabilityBar_getInnerRect(rectangle_t outerRect)
+{
+    rectangle_t innerRect = {0};
+    
+    innerRect.size.width = outerRect.size.width - DURABILITY_BAR_BORDER_PXL * 2;
+    innerRect.size.height = outerRect.size.height - DURABILITY_BAR_BORDER_PXL * 2;
+
+    innerRect.position.x = outerRect.position.x + DURABILITY_BAR_BORDER_PXL;
+    innerRect.position.y = outerRect.position.y + DURABILITY_BAR_BORDER_PXL;
+
+    return innerRect;
+}
+
+// kolor wypelnienia zalezny od pozostalej wytrzymalosci (np. zielony -> zolty -> czerwony)
+static color_t durabilityBar_getColor(float fraction)
+{
+    if(fraction > 0.66f)
+    {
+        return ILI9341_GREEN;
+    }
+    
+    if(fraction > 0.33f)
+    {
+        return ILI9341_YELLOW;
+    }
+    
+    return ILI9341_RED;
+}
+
+// wysokosc wypelnienia w pikselach dla danego ulamka wytrzymalosci
+int16_t gameplayRenderer_getDurabilityBarFill_px(const map_t *map, float fraction)
+{
+    int16_t fill = (int16_t)ceilf(durabilityBar_getInnerHeight_px(map) * fraction);
+    
+    return fill;
+}
+
+// drawBorder = true rysuje takze ramke; wnetrze: pusta czesc u gory, wypelnienie u dolu
+void gameplayRenderer_drawDurabilityBar(renderer_t *renderer, const map_t *map, float fraction, bool drawBorder)
+{
+    rectangle_t outerRect = durabilityBar_getOuterRect(map);
+
+    if(drawBorder)
+    {
+        renderer_drawRectangle(renderer, outerRect, ILI9341_BLACK);
+    }
+    
+    color_t barColor = durabilityBar_getColor(fraction);
+    int16_t barFill = gameplayRenderer_getDurabilityBarFill_px(map, fraction);
+    rectangle_t innerRect = durabilityBar_getInnerRect(outerRect);
+
+    rectangle_t emptyRect    = innerRect;
+    emptyRect.size.height   -= barFill;
+
+    rectangle_t fillRect     = innerRect;
+    fillRect.position.y      += innerRect.size.height - barFill;
+    fillRect.size.height     = barFill;
+
+    if(barFill < innerRect.size.height)
+    {
+        renderer_drawRectangle(renderer, emptyRect, DURABILITY_BAR_EMPTY_COLOR);
+    }
+    if(barFill > 0)
+    {
+        renderer_drawRectangle(renderer, fillRect, barColor);
+    }
+
+}
+
+#define PLAY_TIME_COLOR ILI9341_GREEN
+static uint16_t playTimeBuffer[16 * 16 * 10];
+
+static void playTime_copyBackground(renderer_t *renderer, background_t *background, vector2_t firstTile, Size tilesCount, uint16_t bufferWidth)
+{
+    Size tileSize = background->tileSize_pixels;
+
+    for(uint16_t ty = 0; ty < tilesCount.height; ty++)
+    {
+        for(uint16_t tx = 0; tx < tilesCount.width; tx++)
+        {
+            uint16_t tileIdx = (firstTile.y + ty) * background->size_tiles.width + (firstTile.x + tx);
+            const tile_t *tile = assetManager_getTile(renderer->am, background->tileIds[tileIdx]);
+            if(tile == NULL)
+            {
+                continue;
+            }
+        
+            const sprite_t *sprite = assetManager_getSprite(renderer->am, tile->spriteId);
+            if(sprite == NULL)
+            {
+                continue;
+            }
+
+            uint32_t offset = (uint32_t)ty * tileSize.height * bufferWidth + (uint32_t)tx * tileSize.width;
+            for(uint16_t sy = 0; sy < tileSize.height; sy++)
+            {
+                for(uint16_t sx = 0; sx < tileSize.width; sx++)
+                {
+                    playTimeBuffer[offset + sy * bufferWidth + sx] = sprite->data[sy * tileSize.width + sx];
+                }
+            }
+        }
+    }
+}
+
+static void playTime_drawText(const font_t *font, const char *text, vector2_t origin, uint16_t bufferWidth, color_t color)
+{
+    for(uint16_t i = 0; text[i] != '\0'; i++)
+    {
+        char ch = text[i];
+        if(ch < 32 || ch > 126)
+        {
+            continue;
+        }
+        uint16_t charX = origin.x + i * (font->width + font->charSpacing);
+
+        for(uint16_t y = 0; y < font->height; y++)
+        {
+            uint16_t row = font->data[(ch - 32) * font->height + y];
+            for(uint16_t x = 0; x < font->width; x++)
+            {
+                // ta sama kolejnosc bitow co w ILI9341_writeChar
+                if(row & (1U << (16 - x)))
+                {
+                    playTimeBuffer[(uint32_t)(origin.y + y) * bufferWidth + charX + x] = color;
+                }
+            }
+        }
+    }
+}
+
+void gameplayRenderer_drawPlayTime(renderer_t *renderer, background_t *background, vector2_t position, uint32_t playTime_ms)
+{
+    const assetsPack_t *assets = assetManager_getAssetsPack(renderer->am);
+    if(assets == NULL)
+    {
+        return;
+    }
+
+    const font_t *font = assetManager_getFont(renderer->am, assets->fontID);
+    if(font == NULL)
+    {
+        return;
+    }
+
+    uint8_t seconds = (playTime_ms / 1000) % 60;
+    uint8_t minutes = playTime_ms / (1000 * 60);
+
+    char text[12];
+
+    snprintf(text, ARRAY_SIZE(text), "%02d:%02d", minutes, seconds);
+
+    Size textSize;
+    textSize.width  = strlen(text) * (font->width + font->charSpacing);
+    textSize.height = font->height;
+
+    Size tileSize = background->tileSize_pixels;
+    
+    vector2_t firstTile;
+    firstTile.x = position.x / tileSize.width;
+    firstTile.y = position.y / tileSize.height;
+    
+    vector2_t lastTile;
+    lastTile.x = (position.x + textSize.width  - 1) / tileSize.width;
+    lastTile.y = (position.y + textSize.height - 1) / tileSize.height;
+
+    Size tilesCount;
+    tilesCount.width  = lastTile.x - firstTile.x + 1;
+    tilesCount.height = lastTile.y - firstTile.y + 1;
+
+    if(lastTile.x >= background->size_tiles.width || lastTile.y >= background->size_tiles.height)
+    {
+        return;
+    }
+
+    Size bufferSize;
+    bufferSize.width = tilesCount.width * tileSize.width;
+    bufferSize.height = tilesCount.height * tileSize.height;
+
+    playTime_copyBackground(renderer, background, firstTile, tilesCount, bufferSize.width);
+
+    vector2_t textInBuffer;
+    textInBuffer.x = position.x - firstTile.x * tileSize.width;
+    textInBuffer.y = position.y - firstTile.y * tileSize.height;
+
+    playTime_drawText(font, text, textInBuffer, bufferSize.width, PLAY_TIME_COLOR);
+
+    image_t image = 
+    {
+        .Buffer = playTimeBuffer,
+        .Width  = bufferSize.width,
+        .Height = bufferSize.height
+    };
+    ILI9341_drawImage(&renderer->ili9341, firstTile.x * tileSize.width, firstTile.y * tileSize.height, &image);
 }
